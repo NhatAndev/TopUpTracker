@@ -10,9 +10,9 @@ import { findBySlug, getAllGame } from './dao/game.js'
 // import sql from 'sql'
 dotenv.config()
 const app = express()
-
+app.set('trust proxy', 1)
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: 'https://frontend-liard-phi-ye3527aji3.vercel.app/',
     credentials: true
 }))
 
@@ -22,11 +22,13 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
+        secure: true,
+        sameSite: 'none'
         // maxAge: 1000 * 60 * 60
     }
 }))
 
-app.use(express.json())/
+app.use(express.json())
 app.post('/auth/login', login)
 app.post('/auth/register', register)
 app.get('/check-login', checkLogin)
@@ -34,4 +36,8 @@ app.get('/list-game', getAllGame)
 app.post('/logout', logout)
 
 app.get('/games/:slug', findBySlug)
-app.listen(3000, () => {})
+const PORT = process.env.PORT || 3000
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`)
+})
