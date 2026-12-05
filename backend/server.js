@@ -12,7 +12,7 @@ dotenv.config()
 const app = express()
 app.set('trust proxy', 1)
 app.use(cors({
-    origin: 'https://frontend-liard-phi-ye3527aji3.vercel.app/',
+    origin: 'https://topuptracker-frontend.vercel.app',
     credentials: true
 }))
 
