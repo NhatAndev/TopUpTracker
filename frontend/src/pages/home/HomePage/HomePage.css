@@ -1,0 +1,61 @@
+.login-dialog-nofications {
+    position: fixed;
+    margin-top: 12vh;
+    right: 1vw;
+    z-index: 102;
+    height: 40px;
+    padding: 0 6px;
+    display: grid;
+    font-size: 15px;
+    place-items: center;
+    border-radius: 10px;
+    background: #263B68;
+    color: #FFFFFF;
+    border: 3px solid #647EBA;
+}
+
+
+
+.progress-bar
+{
+    background-color: #FFFFFF !important;
+    height: 3px;
+    margin-top: 7px;
+    width: 100%;
+    animation: progress-bar 3s linear;
+    transform-origin: left;
+}
+.show-dialog {
+    animation: fade 0.3s forwards;
+}
+
+.wrapper-dialog
+{
+    display: grid;
+    grid-template-rows: repeat(2, 20px);
+}
+
+@media (min-width: 320px) and (max-width: 576px) {
+    .login-dialog-nofications 
+    {
+        margin-top: 20px;
+        right: 20vw;
+    }
+}
+
+
+@media (min-width: 576.1px) and (max-width: 727px) {
+    .login-dialog-nofications 
+    {
+        margin-top: 20px;
+        right: 25vw;
+    }
+}
+
+@media (min-width: 727.1px) and (max-width: 991.9px) {
+    .login-dialog-nofications 
+    {
+        margin-top: 20px;
+        right: 30vw;
+    }
+}

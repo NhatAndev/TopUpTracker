@@ -1,0 +1,167 @@
+:root {
+    /* Login */
+    --login-container: #77708f;
+    --login-navigate: #e2c8ff;
+    --login-button: #a78bc8;
+    --check-status-success: #8fe0b7;
+    --check-status-error: #ff9eaa;
+
+    --button-text: #2575FC;
+    --button-text-hover: #155dfc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html
+{
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar
+{
+    display: none;
+}
+
+.homepage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+}
+
+.btn:focus,
+.btn:focus-visible,
+.btn:active:focus,
+button:focus,
+button:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    --bs-btn-focus-box-shadow: none !important;
+}
+
+body {
+    min-height: 100vh;
+    background-image: url("/background.webp");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: top;
+    background-attachment: fixed;
+}
+
+@media (min-width: 250px) and (max-width: 420px) {
+    .reset-password-form-container,
+    .register-form-container,
+    .login-form-container {
+        min-width: 70vw !important;
+    }
+
+    .reset-password,
+    .login-account,
+    .register-account {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+}
+
+.reset-password-form-container,
+.register-form-container,
+.login-form-container {
+    min-height: 200px;
+    min-width: 400px;
+    position: absolute;
+    border-radius: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--login-container);
+}
+
+.btn-reset,
+.btn-register,
+.btn-login {
+    background-color: var(--login-button);
+    border-radius: 15px;
+}
+
+.btn-register:hover,
+.btn-login:hover {
+    filter: brightness(1.1);
+}
+
+.reset-password-form,
+.register-form,
+.login-form {
+    min-height: 220px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10px;
+}
+
+.cursor {
+    cursor: pointer;
+}
+
+.btn-navigate,
+.btn-navigate:hover {
+    color: var(--login-navigate);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.icon-slash {
+    top: 50%;
+    transform: translateY(-50%);
+    position: absolute;
+    right: 10px;
+}
+
+.not-found-page {
+    background-color: black;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+}
+
+.not-found-container
+{
+    flex: 1;
+    padding: 5vh 10vw;
+    display: grid;
+}
+
+.not-found-content img
+{
+    width: 192px;
+    height: 192px;
+}
+
+.navigate {
+    display: grid;
+    place-items: center;
+}
+
+.btn-navigate-home {
+    background-color: var(--button-text);
+    color: white;
+}
+
+.btn-navigate-home:hover
+{
+    background-color: var(--button-text-hover);
+    color: white;
+}

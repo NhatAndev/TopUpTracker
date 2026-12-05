@@ -1,0 +1,39 @@
+
+.footer-container
+{
+    min-height: 60px;
+    background-color: black;
+}
+
+.link
+{
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.link:hover
+{
+    color: #5d98df;
+}
+
+.footer-content
+{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.line 
+{
+    margin-bottom: 8px;
+    max-width: 60px;
+    min-height: 3px;
+    background-color: red;
+}
+
+@media (min-width: 320px) and (max-width: 520px) {
+    .footer-content
+    {
+        grid-template-columns: repeat(1, 1fr);
+    }
+}

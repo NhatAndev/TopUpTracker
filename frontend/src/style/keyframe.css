@@ -1,0 +1,21 @@
+@keyframes fade {
+    0%{
+        /* width: 180px;
+        height: 20px;
+        opacity: 0.9; */
+        transform: translateY(-30%);
+    }
+    100%{
+        transform: translateY(0);
+        /* opacity: 1; */
+    }
+}
+
+@keyframes progress-bar {
+    from{
+        transform: scaleX(1);
+    }
+    to{
+        transform: scaleX(0);
+    }
+}
