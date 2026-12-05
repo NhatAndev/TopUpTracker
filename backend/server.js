@@ -27,7 +27,9 @@ app.use(session({
         // maxAge: 1000 * 60 * 60
     }
 }))
-
+app.get('/', (req, res) => {
+    res.send('TopUpTracker Backend is running!')
+})
 app.use(express.json())
 app.post('/auth/login', login)
 app.post('/auth/register', register)
