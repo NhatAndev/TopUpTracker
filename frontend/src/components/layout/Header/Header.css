@@ -1,27 +1,13 @@
 .header-page {
-    /* background-color: #25252c; */
-    /* background-color: red; */
     position: sticky;
-
-    background-color: #25252c;
-    opacity: 1;
-
-
+    background-color: rgba(37, 37, 44, 0.9);
     top: 0px;
-    min-height: 70px;
+    height: 70px;
     display: flex;
     align-items: center;
     z-index: 100;
+    backdrop-filter: blur(8px);
 }
-
-/* .header-page {
-    background-color: red !important;
-    opacity: 1 !important;
-    outline: 2px solid lime;
-    position: sticky;
-    top: 0px;
-    z-index: 100;
-} */
 
 .header-content {
     display: grid;
@@ -30,7 +16,9 @@
 }
 
 .header-content img {
-    width: 200px;
+    width: 180px;
+    max-height: 56px;
+    object-fit: contain;
 }
 
 .user-profile {
@@ -55,24 +43,42 @@
     border-radius: 10px;
 }
 
+.admin-only {
+    transition: 0.2s linear;
+    color: #a3d9b5;
+    background-color: #263d32;
+    font-weight: bold;
+    border-radius: 10px;
+}
+
+.admin-only:hover {
+    transform: scaleX(1.02);
+    background-color: #365744;
+    border-radius: 10px;
+}
+
 .top-up-history {
     transition: 0.2s linear;
     color: var(--button-text);
+    background-color: rgba(96, 165, 250, 0.2);
     font-weight: bold;
+    border-radius: 10px;
 }
 
 .top-up-history:hover {
     transform: scaleX(1.02);
-    background-color: rgba(96, 165, 250, 0.1);
+    background-color: rgba(96, 165, 250, 0.3);
     border-radius: 10px;
 }
 
 .logout {
     color: #fe6467;
     transition: 0.2s linear;
+    background-color: #391317;
+    border-radius: 10px;
 }
 .logout:hover {
     border-radius: 10px;
     transform: scaleX(1.02);
-    background-color: #2d181b;
+    background-color: #55141e;
 }

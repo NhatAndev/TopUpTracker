@@ -5,7 +5,7 @@ import Header from "../components/layout/Header/Header.jsx";
 import Footer from "../components/layout/Footer/Footer.jsx";
 import Loading from "../components/ui/Loading/Loading.jsx";
 
-export default function NotFoundPage({ loading, setLoading }) {
+export default function NotFoundPage({ notAdmin = true, loading, setLoading }) {
     const [mess, setMess] = useState("");
 
     useEffect(() => {
@@ -40,11 +40,23 @@ export default function NotFoundPage({ loading, setLoading }) {
                         <div className="not-found-container">
                             <div className="not-found-page">
                                 <div className="not-found-content">
-                                    <div>
-                                        <img src="/not-found.webp" alt="" />
-                                        <p className="text-white text-center">
-                                            Không tìm thấy trang này
-                                        </p>
+                                    <div
+                                        style={{
+                                            display: "grid",
+                                            color: "white",
+                                            placeItems: "center",
+                                        }}
+                                    >
+                                        <img src="/not-found.gif" alt="" />
+                                        {notAdmin ? (
+                                            <p className="text-white fw-bold text-center">
+                                                Không tìm thấy trang này
+                                            </p>
+                                        ) : (
+                                            <p className="text-white fw-bold text-center">
+                                                Không đủ quyền hạn truy cập
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="navigate">
                                         <button

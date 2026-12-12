@@ -29,6 +29,8 @@ export default function Header() {
                         src="/logo_web.webp"
                         className="cursor"
                         alt="logo trang web"
+                        width="123px"
+                        height="70px"
                         onClick={() => handleNavigate(navigate("/home"))}
                     />
                     <div className="d-flex justify-content-end">

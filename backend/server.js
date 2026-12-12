@@ -1,45 +1,55 @@
-import express from 'express'
-import cors from 'cors'
-import { login, checkLogin } from './authen/login.js'
-import register from './authen/register.js'
-import session from 'express-session'
-import dotenv from 'dotenv'
-import { logout } from './authen/logout.js'
-import { findBySlug, getAllGame } from './dao/game.js'
+import express from "express";
+import cors from "cors";
+import { login, checkLogin } from "./controller/authen/login.js";
+import register from "./controller/authen/register.js";
+import session from "express-session";
+import dotenv from "dotenv";
+import { logout } from "./controller/authen/logout.js";
+import { resetPass } from "./controller/authen/resetPass.js";
+import {
+    getDataGameBySlug,
+    getAllGame,
+} from "./controller/game/gameController.js";
 
-// import sql from 'sql'
-dotenv.config()
-const app = express()
-app.set('trust proxy', 1)
-app.use(cors({
-    origin: 'https://topuptracker-frontend.vercel.app',
-    credentials: true
-}))
+dotenv.config();
+const app = express();
+app.set("trust proxy", 1);
+app.use(
+    cors({
+        // origin: "https://restoration-encountered-revealed-mistakes.trycloudflare.com",
+        origin: "http://localhost:5173",
+        // origin: "http://localhost:4173",
+        credentials: true,
+    }),
+);
 
-app.use(session({
-    secret: process.env.SESSION_KEY,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'none'
-        // maxAge: 1000 * 60 * 60
-    }
-}))
-app.get('/', (req, res) => {
-    res.send('TopUpTracker Backend is running!')
-})
-app.use(express.json())
-app.post('/auth/login', login)
-app.post('/auth/register', register)
-app.get('/check-login', checkLogin)
-app.get('/list-game', getAllGame)
-app.post('/logout', logout)
+app.use(
+    session({
+        secret: process.env.SESSION_KEY,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            // secure: true,
+            // sameSite: 'none'
+            // maxAge: 1000 * 60 * 60
+        },
+    }),
+);
+app.get("/", (req, res) => {
+    res.send("TopUpTracker Backend is running!");
+});
+app.use(express.json());
+app.post("/auth/login", login);
+app.post("/auth/register", register);
+app.get("/check-login", checkLogin);
+app.get("/list-game", getAllGame);
+app.post("/logout", logout);
+app.post("/auth/reset-pass", resetPass);
 
-app.get('/games/:slug', findBySlug)
-const PORT = process.env.PORT || 3000
+app.get("/games/:slug", getDataGameBySlug);
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`)
-})
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+});

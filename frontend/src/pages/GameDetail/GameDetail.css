@@ -1,0 +1,79 @@
+.detail-title {
+    display: grid;
+    grid-template-columns: 0.5fr 9.5fr;
+    gap: 10px;
+    border-radius: 12px;
+    background-color: black;
+    max-height: 150px;
+}
+
+.detail-img img {
+    max-width: 94px;
+    height: 84px;
+    border-radius: 10px;
+}
+
+.detail-content {
+    background-color: brown;
+}
+
+.detail-content-grid {
+    display: flex;
+    flex-direction: row;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+
+.packgame
+{
+    border-radius: 10px;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.pack-img img
+{
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+}
+
+.pack-container
+{
+    height: 250px;
+    border-radius: 10px;
+    color: white;
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column; 
+    background-color: #27272a;
+    transition: 0.2s ease-in;
+    border: 2px solid transparent;
+}
+
+.pack-container:hover
+{
+    transform: translateY(-5px);
+    border: 2px solid red;
+}
+
+.saves-form
+{
+    background-color: green;
+    border-radius: 10px;
+    width: 65%;
+}
+
+.cart
+{
+    background-color: blue;
+    border-radius: 10px;
+    position: sticky;
+    top: 90px;
+    min-height: 50px;
+    padding: 10px;
+    align-self: self-start;
+    text-align: center;
+}

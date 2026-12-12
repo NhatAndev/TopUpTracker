@@ -2,12 +2,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./lib/bootstrap/css/bootstrap.css";
-import "./lib/bootstrap/js/bootstrap.bundle";
+import "./lib/bootstrap/js/bootstrap.bundle.js";
 import "./style/index.css";
 import "./components/layout/Header/Header.css";
 import "./style/keyframe.css";
 import "./components/layout/Footer/Footer.css";
 import "./components/ui/Loading/Loading.css";
+import './pages/GameDetail/GameDetail.css';
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>

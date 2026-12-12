@@ -8,12 +8,15 @@
 
     --button-text: #2575FC;
     --button-text-hover: #155dfc;
+
+    --text-size: 14px;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Century Gothic', sans-serif;
 }
 
 html
@@ -53,6 +56,13 @@ body {
     background-size: 100% 100%;
     background-position: top;
     background-attachment: fixed;
+}
+
+
+@media (min-width: 320px) and (max-width: 1120px){
+    body {
+        background-size: 1120px 100%;
+    }
 }
 
 @media (min-width: 250px) and (max-width: 420px) {
@@ -164,4 +174,14 @@ body {
 {
     background-color: var(--button-text-hover);
     color: white;
+}
+
+.click
+{
+    transition: transform 0.003s ease-in;
+}
+
+.click:active
+{
+    transform: scale(0.95);
 }

@@ -8,7 +8,7 @@ export default function GameCard({ game, navigate }) {
                 >
                     <img
                         className="game-img"
-                        src={`/assets/${game.gameImage}`}
+                        src={`/assets/game/game_img/${game.gameImage}`}
                         loading="lazy"
                     />
                     <div className="card-info">

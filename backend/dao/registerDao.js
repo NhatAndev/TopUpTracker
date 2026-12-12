@@ -1,5 +1,4 @@
 import connection from "../config/database.js";
-import sql from "mssql";
 
 export async function registerAccount(
     userId,
@@ -8,65 +7,52 @@ export async function registerAccount(
     password,
     role,
     createAt,
-    phoneNumber
+    phoneNumber,
 ) {
-    const sqlUser = `insert into Users values(@userId, @userName, @phoneNumber)`;
-    const sqlAccount = `insert into Account values(@accountName, @password, @userId, @role, @createAt)`;
+    const client = await connection.connect();
+    const sqlUser = `insert into "Users" values($1, $2, $3)`;
+    const sqlAccount = `insert into "Account" values($1, $2, $3, $4, $5)`;
     try {
-        const con = await connection.connect();
-        await con
-            .request()
-            .input("userId", sql.VarChar, userId)
-            .input("userName", sql.NVarChar, userName)
-            .input("phoneNumber", sql.VarChar, phoneNumber)
-            .query(sqlUser);
+        await client.query("begin");
+        await client.query(sqlUser, [userId, userName, phoneNumber]);
 
-        await con
-            .request()
-            .input("accountName", sql.VarChar, accountName)
-            .input("password", sql.VarChar, password)
-            .input("userId", sql.VarChar, userId)
-            .input("role", sql.VarChar, role)
-            .input("createAt", sql.DateTime2, createAt)
-            .query(sqlAccount);
+        await client.query(sqlAccount, [
+            accountName,
+            password,
+            userId,
+            role,
+            createAt,
+        ]);
+
+        await client.query("commit");
     } catch (error) {
-        throw new Error(error);
+        await client.query("rollback");
+        throw error;
+    } finally {
+        client.release();
     }
 }
 
 export async function checkAccountExist(accountName) {
-    const query =
-        "select accountName from Account where accountName = @accountName";
+    const query = 'select "accountName" from "Account" where "accountName" = $1';
 
     try {
-        const con = await connection.connect();
+        const result = await connection.query(query, [accountName]);
 
-        const result = await con
-            .request()
-            .input("accountName", sql.VarChar, accountName)
-            .query(query);
-
-        return result.recordset[0] || null;
+        return result.rows[0] || null;
     } catch (error) {
-        throw new Error("Không truy xuất được database");
+        throw error;
     }
 }
 
-
 export async function checkPhoneNumberExist(phoneNumber) {
-    const query =
-        "select phoneNumber from Users where phoneNumber = @phoneNumber";
+    const query = 'select "phoneNumber" from "Users" where "phoneNumber" = $1';
 
     try {
-        const con = await connection.connect();
+        const result = await connection.query(query, [phoneNumber]);
 
-        const result = await con
-            .request()
-            .input("phoneNumber", sql.VarChar, phoneNumber)
-            .query(query);
-
-        return result.recordset[0] || null;
+        return result.rows[0] || null;
     } catch (error) {
-        throw new Error("Không truy xuất được database");
+        throw error;
     }
 }

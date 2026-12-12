@@ -1,24 +1,21 @@
 .login-dialog-nofications {
-    position: fixed;
+    position: absolute;
     margin-top: 12vh;
     right: 1vw;
     z-index: 102;
-    height: 40px;
+    height: 60px;
     padding: 0 6px;
     display: grid;
-    font-size: 15px;
+    font-size: 19px;
     place-items: center;
     border-radius: 10px;
-    background: #263B68;
-    color: #FFFFFF;
-    border: 3px solid #647EBA;
+    background: #263b68;
+    color: #00e676;
+    border: 3px solid #647eba;
 }
 
-
-
-.progress-bar
-{
-    background-color: #FFFFFF !important;
+.progress-bar {
+    background-color: #00e676 !important;
     height: 3px;
     margin-top: 7px;
     width: 100%;
@@ -29,33 +26,211 @@
     animation: fade 0.3s forwards;
 }
 
-.wrapper-dialog
-{
+.wrapper-dialog {
     display: grid;
+    width: 100%;
+    gap: 13px;
     grid-template-rows: repeat(2, 20px);
 }
 
+.invoice-container {
+    display: flex;
+    flex-direction: column;
+    max-width: 40vw;
+    min-height: 250px;
+    background-color: #13131a;
+    border-radius: 20px;
+    position: relative;
+}
+
+.warning-nofications {
+    background-color: red;
+    border-radius: 10px;
+    padding: 4px 10px;
+    animation: slide 0.3s cubic-bezier(0.9, 0, 0.2, 1) both;
+}
+
+.form-control:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.invoice-time {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    flex: 2;
+    gap: 10px;
+}
+
+.dropdown {
+    display: grid;
+    grid-template-columns: 9.5fr 0.5fr;
+    align-items: center;
+    padding: 3px 10px;
+}
+
+.dropdown-content {
+    background-color: #1d1d2b;
+    margin-top: 4px;
+    border-radius: 5px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border: 1px solid #473b6e;
+}
+
+.drop-month {
+    color: #f3f0ff;
+    margin-bottom: 0;
+    padding: 0.2rem;
+    text-align: center;
+    border-radius: 5px;
+    background-color: #2a2242;
+    transition: 0.1s ease-in;
+}
+
+.drop-month:hover {
+    color: #faf8ff;
+    background-color: #382c5a;
+    transform: translateY(-3px);
+}
+
+.invoice-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.invoice-decoration {
+    aspect-ratio: 16/6;
+}
+.invoice-decoration img {
+    width: 100%;
+    border-radius: 20px;
+    height: 100%;
+    object-fit: cover;
+}
+
+.carousel-item {
+    aspect-ratio: 16/7;
+}
+
+.carousel:not(:hover) .carousel-control-prev,
+.carousel:not(:hover) .carousel-control-next {
+    transition: 0.3s ease-in;
+    opacity: 0;
+}
+.carousel:hover .carousel-control-prev,
+.carousel:hover .carousel-control-next {
+    opacity: 1 !important;
+}
+
+.icon-carou {
+    font-weight: bold;
+    color: #ffffff;
+    border-radius: 30px;
+    padding: 10px;
+    background-color: #1c1727;
+}
+
+.carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 @media (min-width: 320px) and (max-width: 576px) {
-    .login-dialog-nofications 
-    {
+    .invoice-container {
+        max-width: 400px;
+    }
+    .invoice-time {
+        grid-template-columns: 1fr;
+        margin-bottom: 10px;
+    }
+    .login-dialog-nofications {
         margin-top: 20px;
-        right: 20vw;
+        right: 15vw;
+        left: 15vw;
+    }
+    .invoice-decoration {
+        aspect-ratio: 16/7;
+    }
+    .invoice-section {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 20px;
     }
 }
 
+@media (min-width: 481px) {
+    .invoice-time {
+        grid-template-columns: 3fr 2fr;
+        margin-bottom: 10px;
+    }
+    .invoice-container {
+        max-width: 500px;
+    }
+}
 
 @media (min-width: 576.1px) and (max-width: 727px) {
-    .login-dialog-nofications 
-    {
+    .login-dialog-nofications {
         margin-top: 20px;
-        right: 25vw;
+        right: 20px;
+    }
+    .invoice-container {
+        max-width: 500px;
+    }
+    .invoice-section {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 20px;
     }
 }
 
-@media (min-width: 727.1px) and (max-width: 991.9px) {
-    .login-dialog-nofications 
-    {
+@media (min-width: 727.1px) and (max-width: 777px) {
+    .login-dialog-nofications {
         margin-top: 20px;
-        right: 30vw;
+        right: 20px;
+    }
+    .invoice-time {
+        max-width: 600px;
+    }
+
+    .invoice-section {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 20px;
+    }
+    .invoice-decoration {
+        aspect-ratio: 13/6;
+    }
+}
+
+@media (min-width: 777px) and (max-width: 991.9px) {
+    .carousel-item {
+        aspect-ratio: 16/9;
+    }
+    .invoice-section {
+        gap: 10px;
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .invoice-container {
+        max-width: 600px;
+    }
+    .invoice-section {
+        gap: 20px;
+    }
+    .invoice-decoration {
+        aspect-ratio: 9/5;
+    }
+}
+
+@media (min-width: 1200px) {
+    .invoice-decoration {
+        aspect-ratio: 21/9;
+    }
+}
+
+@media (min-width: 1400px) {
+    .invoice-decoration {
+        aspect-ratio: 19/7;
     }
 }

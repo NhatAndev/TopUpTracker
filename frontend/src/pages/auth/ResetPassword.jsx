@@ -1,9 +1,49 @@
 import { Icon } from "@iconify/react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import API_URL from "../../../config/api.js";
 
 export default function ResetPassword() {
     const [isEyeSlash, setIsEyeSlash] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const [phoneNumber, setPhoneNumber] = useState("");
+    const [password, setPassword] = useState("");
+    const [errorInput, setErrInput] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [nonExistUser, setNonExistUser] = useState("");
+
+    const handleResetPassword = async () => {
+        setErrInput("");
+        setNonExistUser("");
+        if (password === "" || phoneNumber === "" || confirmPassword === "") {
+            setErrInput("Vui lòng điền đầy đủ thông tin");
+            return;
+        }
+        if (password !== confirmPassword) {
+            setErrInput("Mật khẩu xác nhận không khớp");
+            setIsLoading(false);
+            return;
+        }
+        setIsLoading(true);
+        const respone = await fetch(`${API_URL}/auth/reset-pass`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+                phoneNumber: phoneNumber,
+                password: password,
+            }),
+        });
+
+        setIsLoading(false);
+        const data = await respone.json();
+
+        if (!data.status) setNonExistUser(data.mess);
+    };
+
     return (
         <>
             <div className="reset-password-page">
@@ -23,8 +63,10 @@ export default function ResetPassword() {
                                     type="text"
                                     className="form-control"
                                     style={{ padding: "6px 50px" }}
-                                    // value={pass}
-                                    // onChange={(e) => setPass(e.target.value)}
+                                    value={phoneNumber}
+                                    onChange={(e) =>
+                                        setPhoneNumber(e.target.value)
+                                    }
                                 />
                                 <p className="input-icon">
                                     <Icon
@@ -33,6 +75,12 @@ export default function ResetPassword() {
                                     ></Icon>
                                 </p>
                             </div>
+                            <p
+                                className="mb-0 fw-bold"
+                                style={{ color: "var(--check-status-error)" }}
+                            >
+                                {nonExistUser}
+                            </p>
                         </div>
                         <div className="ms-3 mt-3">
                             <p className="text-white mb-1 fw-bold">
@@ -43,8 +91,10 @@ export default function ResetPassword() {
                                     type={isEyeSlash ? "password" : "text"}
                                     className="form-control"
                                     style={{ padding: "6px 50px" }}
-                                    // value={pass}
-                                    // onChange={(e) => setPass(e.target.value)}
+                                    value={password}
+                                    onChange={(e) =>
+                                        setPassword(e.target.value)
+                                    }
                                 />
                                 <p className="input-icon">
                                     <Icon
@@ -76,9 +126,16 @@ export default function ResetPassword() {
                                 <input
                                     type="password"
                                     className="form-control"
-                                    style={{ padding: "6px 50px" }}
-                                    // value={pass}
-                                    // onChange={(e) => setPass(e.target.value)}
+                                    style={{
+                                        padding: "6px 50px",
+                                        backgroundColor:
+                                            password !== "" ? "white" : "gray",
+                                    }}
+                                    disabled={password === "" ? true : false}
+                                    value={confirmPassword}
+                                    onChange={(e) =>
+                                        setConfirmPassword(e.target.value)
+                                    }
                                 />
                                 <p className="input-icon">
                                     <Icon
@@ -87,18 +144,23 @@ export default function ResetPassword() {
                                     ></Icon>
                                 </p>
                             </div>
+                            <p
+                                className="mb-0 fw-bold"
+                                style={{ color: "var(--check-status-error)" }}
+                            >
+                                {errorInput}
+                            </p>
                         </div>
-                        <div className="d-flex justify-content-center mt-3">
+                        <div className="d-flex justify-content-center mt-3 mb-3">
                             <button
                                 className="btn text-white fw-bold btn-reset w-50"
-                                // onClick={handleLogin}
+                                onClick={handleResetPassword}
                             >
-                                {/* {isLogin ? (
+                                {isLoading ? (
                                     <Icon icon="eos-icons:loading" />
                                 ) : (
-                                    "ĐĂNG NHẬP"
-                                )} */}
-                                Cập nhật
+                                    "Cập nhật"
+                                )}
                             </button>
                         </div>
                     </div>

@@ -68,7 +68,7 @@
 @media (min-width: 10px) and (max-width: 349.9px){
     .game-list-container {
         display: grid;
-        grid-template-columns: repeat(2, 60vw);
+        grid-template-columns: repeat(2, 1fr);
         gap: 10px;
     }
 
@@ -96,9 +96,7 @@
 
 @media (min-width: 376px) and (max-width: 469.9px){
     .game-list-container {
-        display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
     }
 
     .game-card,
@@ -111,9 +109,7 @@
 
 @media (min-width: 470px) and (max-width: 767.9px){
     .game-list-container {
-        display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
     }
 
     .game-card,
@@ -126,7 +122,7 @@
 /* Tablet */
 @media (min-width: 768px) and (max-width: 991.9px){
     .game-list-container {
-        grid-template-columns: repeat(4, 17vw);
+        grid-template-columns: repeat(4, 1fr);
     }
     .game-card,
     .game-img
@@ -138,7 +134,7 @@
 /* Laptop */
 @media (min-width: 992px) and (max-width: 1400px){
     .game-list-container {
-        grid-template-columns: repeat(4, 13vw); 
+        grid-template-columns: repeat(4, 16vw); 
     }
     .game-card,
     .game-img

@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import API_URL from "../../../config/api.js";
 
 export default function Login() {
-    const [user, setUser] = useState("");
+    const [accountName, setAccountName] = useState("");
     const [pass, setPass] = useState("");
     const [isLogin, setIsLogin] = useState(false);
     const [message, setMessage] = useState("");
@@ -22,7 +22,7 @@ export default function Login() {
                 },
                 credentials: "include",
                 body: JSON.stringify({
-                    accountName: user,
+                    accountName: accountName,
                     password: pass,
                 }),
             });
@@ -35,6 +35,7 @@ export default function Login() {
                     state: {
                         loginComplete: true,
                     },
+                    replace: true
                 });
             } else {
                 setMessage("Sai tài khoản hoặc mật khẩu");
@@ -62,8 +63,8 @@ export default function Login() {
                                     type="text"
                                     className="form-control"
                                     style={{ padding: "6px 50px" }}
-                                    value={user}
-                                    onChange={(e) => setUser(e.target.value)}
+                                    value={accountName}
+                                    onChange={(e) => setAccountName(e.target.value)}
                                 />
                                 <p className="input-icon">
                                     <Icon icon="bi-at" width="30px"></Icon>
@@ -111,7 +112,7 @@ export default function Login() {
                                     {message}
                                 </span>
                                 <span
-                                    className="text-end me-3 cursor fw-bold"
+                                    className="text-end me-3 my-3 cursor fw-bold"
                                     style={{ color: "#60A5FA" }}
                                     onClick={() =>
                                         navigate("/auth/reset-password")

@@ -1,34 +1,45 @@
 import connection from "../config/database.js";
-import sql from "mssql";
 
 export async function findAccount(accountName) {
-    const query =
-        "select * from Account where accountName = @accountName";
+    const query = 'select * from "Account" where "accountName" = $1';
 
     try {
-        const con = await connection.connect();
-        const result = await con
-            .request()
-            .input("accountName", sql.VarChar, accountName)
-            .query(query);
-        return result.recordset[0] || null;
+        const result = await connection.query(
+            query,
+            [accountName]
+        )
+        return result.rows[0] || null;
     } catch (error) {
-        throw new Error("loi truy van", error);
+        throw error;
     }
 }
 
-export async function findUser(userId) {
-    const query =
-        "select * from Users where userId = @userId";
+export async function findUser({ userId = "", phoneNumber = "" } = {}) {
+    const queries = [
+        {
+            key: userId,
+            query: `select * from "Users" where "userId" = $1`,
+            valueParameter: userId
+        },
+        {
+            key: phoneNumber,
+            query: `select * from "Users" where "phoneNumber" = $1`,
+            valueParameter: phoneNumber
+        },
+    ];
 
+    const findQuery = queries.find((item) => item.key !== "");
+
+    if(!findQuery) return;
+    
+    const query = findQuery.query;
     try {
-        const con = await connection.connect();
-        const result = await con
-            .request()
-            .input("userId", sql.VarChar, userId)
-            .query(query);
-        return result.recordset[0] || null;
+        const result = await connection.query(
+            query,
+            [findQuery.valueParameter]
+        )
+        return result.rows[0] || null;
     } catch (error) {
-        throw new Error("loi truy van", error);
+        throw error;
     }
 }
