@@ -11,12 +11,15 @@ export default function GameCard({ game, navigate }) {
                         src={`/assets/game/game_img/${game.gameImage}`}
                         loading="lazy"
                     />
-                    <div className="card-info">
-                        <p className="cursor mb-1 game-name fw-bold text-white">
+                    <div className="p-2">
+                        <p
+                            style={{ fontSize: "14px" }}
+                            className="cursor mb-1 game-name fw-bold text-white"
+                        >
                             {game.gameName}
                         </p>
                         <div className="btn-game-card">
-                            <p className="btn-game-content m-0 fw-bold">
+                            <p className="text-white m-0 fw-bold">
                                 CHỌN ĐỂ NẠP
                             </p>
                         </div>

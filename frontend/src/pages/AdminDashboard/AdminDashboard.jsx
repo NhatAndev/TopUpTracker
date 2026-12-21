@@ -1,10 +1,10 @@
 import Header from "../../components/layout/Header/Header.jsx";
 import NotFoundPage from "../NotFound.jsx";
 
-export default function AdminDashboard({ role, loading, setLoading }) {
+export default function AdminDashboard({ user, loading, setLoading }) {
     return (
         <>
-            {role === "admin" ? (
+            {user.role === "admin" ? (
                 <>
                     <Header />
                     <h1>Đây là trang quản lý dành cho admin</h1>

@@ -1,0 +1,69 @@
+.dialog-nofications {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 300;
+    min-height: 76px;
+    min-width: 384px;
+    padding: 0 6px;
+    display: grid;
+    
+    place-items: center;
+    border-radius: 8px;
+    
+
+    font-weight: bold;
+    background: #111827;
+    border: 1px solid #00b8d9;
+    color: #f1f5f9;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.progress-bar::before {
+    content: "";
+    height: 3px;
+    width: 100%;
+    position: absolute;
+    left: 0;
+    animation: progress-bar 3s linear;
+    transform-origin: left;
+    border-radius: 10px;
+    bottom: 0;
+    z-index: 1;
+    background-color: #00e5ff;
+}
+
+.progress-bar::after {
+    content: "";
+    height: 3px;
+    width: 100%;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background-color: #164e63;
+}
+
+.wrapper-dialog {
+    display: grid;
+    width: 100%;
+    font-size: 14px;
+    gap: 20px;
+    grid-template-columns: repeat(1, 1fr);
+}
+
+.close-dialog {
+    background-color: #3f1725;
+    width: 20px;
+    border-radius: 5px;
+    color: #ff5577;
+    border: 1px solid #9c365a;
+}
+
+@media (min-width: 320px) and (max-width: 484px) {
+    .dialog-nofications {
+        min-width: 90vw;
+        left: 20px;
+        right: 20px;
+    }
+}

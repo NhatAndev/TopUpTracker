@@ -9,6 +9,8 @@ import "./style/keyframe.css";
 import "./components/layout/Footer/Footer.css";
 import "./components/ui/Loading/Loading.css";
 import './pages/GameDetail/GameDetail.css';
+import './pages/home/HomePage/HomePage.css'
+import './components/ui/Nofications/Nofications.css';
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>

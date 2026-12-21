@@ -6,7 +6,7 @@ import Loading from "../../ui/Loading/Loading";
 export default function ProtectedRoute({ loading, setLoading, Component }) {
     const [checkLogin, setCheckLogin] = useState(false);
     const navigate = useNavigate();
-    const [role, setRole] = useState("");
+    const [user, setUser] = useState(null);
 
     useEffect(() => {
         const handleCheckLogin = async () => {
@@ -23,14 +23,14 @@ export default function ProtectedRoute({ loading, setLoading, Component }) {
                 });
                 return;
             }
-            setRole(data.user.role);
+            setUser(data.user)
             setCheckLogin(true);
         };
 
         handleCheckLogin();
     }, [navigate]);
 
-    if (!checkLogin || role === "") return <Loading />;
+    if (!checkLogin || user.role === "") return <Loading />;
 
-    return <Component loading={loading} setLoading={setLoading} role={role} />;
+    return <Component loading={loading} setLoading={setLoading} user={user} />;
 }

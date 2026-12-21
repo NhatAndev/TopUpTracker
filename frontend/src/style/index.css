@@ -6,7 +6,7 @@
     --check-status-success: #8fe0b7;
     --check-status-error: #ff9eaa;
 
-    --button-text: #2575FC;
+    --button-text: #2575fc;
     --button-text-hover: #155dfc;
 
     --text-size: 14px;
@@ -16,16 +16,15 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Century Gothic', sans-serif;
+    font-family: "Century Gothic", sans-serif;
 }
 
-html
-{
+html {
     scrollbar-width: none;
+    cursor: url('/cursor.cur') auto !important;
 }
 
-html::-webkit-scrollbar
-{
+html::-webkit-scrollbar {
     display: none;
 }
 
@@ -58,8 +57,7 @@ body {
     background-attachment: fixed;
 }
 
-
-@media (min-width: 320px) and (max-width: 1120px){
+@media (min-width: 320px) and (max-width: 1120px) {
     body {
         background-size: 1120px 100%;
     }
@@ -122,9 +120,10 @@ body {
     left: 10px;
 }
 
-.cursor {
+/* .cursor
+{
     cursor: pointer;
-}
+} */
 
 .btn-navigate,
 .btn-navigate:hover {
@@ -147,22 +146,15 @@ body {
     border-radius: 10px;
 }
 
-.not-found-container
-{
+.not-found-container {
     flex: 1;
     padding: 5vh 10vw;
     display: grid;
 }
 
-.not-found-content img
-{
+.not-found-content img {
     width: 192px;
     height: 192px;
-}
-
-.navigate {
-    display: grid;
-    place-items: center;
 }
 
 .btn-navigate-home {
@@ -170,18 +162,34 @@ body {
     color: white;
 }
 
-.btn-navigate-home:hover
-{
+.btn-navigate-home:hover {
     background-color: var(--button-text-hover);
     color: white;
 }
 
-.click
-{
+.click {
     transition: transform 0.003s ease-in;
 }
 
-.click:active
-{
+.click:active {
     transform: scale(0.95);
+}
+
+.fade-in
+{
+    animation: fadeIn 0.2s forwards;
+}
+
+.fade-out
+{
+    animation: fadeOut 0.1s forwards;
+}
+
+
+html,
+body,
+*,
+*::before,
+*::after {
+    cursor: url("/cursor.cur"), auto !important;
 }

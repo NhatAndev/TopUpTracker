@@ -39,7 +39,7 @@ export default function NotFoundPage({ notAdmin = true, loading, setLoading }) {
                         <Header />
                         <div className="not-found-container">
                             <div className="not-found-page">
-                                <div className="not-found-content">
+                                <div className="not-found-content p-5">
                                     <div
                                         style={{
                                             display: "grid",
@@ -58,7 +58,12 @@ export default function NotFoundPage({ notAdmin = true, loading, setLoading }) {
                                             </p>
                                         )}
                                     </div>
-                                    <div className="navigate">
+                                    <div
+                                        style={{
+                                            display: "grid",
+                                            placeItems: "center",
+                                        }}
+                                    >
                                         <button
                                             className="cursor fw-bold btn btn-navigate-home"
                                             onClick={() => navigate("/home")}

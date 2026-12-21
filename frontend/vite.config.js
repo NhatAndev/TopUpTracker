@@ -19,7 +19,7 @@ export default defineConfig({
     server: {
         host: "0.0.0.0",
         allowedHosts: [
-            // "restoration-encountered-revealed-mistakes.trycloudflare.com",
+            // "hist-step-explanation-portion.trycloudflare.com",
             "http://localhost:5173"
         ],
     },
@@ -27,7 +27,7 @@ export default defineConfig({
     preview: {
         host: "0.0.0.0",
         allowedHosts: [
-            "restoration-encountered-revealed-mistakes.trycloudflare.com",
+            "hist-step-explanation-portion.trycloudflare.com",
         ],
     },
 });

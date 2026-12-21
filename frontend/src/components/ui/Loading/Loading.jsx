@@ -5,8 +5,8 @@ export default function Loading() {
                 <div className="loading-overplay">
                     <img
                         src="/logo_web.webp"
-                        width={"100px"}
-                        height={"40px"}
+                        width={"150px"}
+                        height={"80px"}
                         loading="lazy"
                     />
                     <h3 className="loading m-0">Đang tải trang</h3>

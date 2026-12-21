@@ -2,19 +2,22 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ListGameCard from "../../../components/layout/GameCard/ListGameCard.jsx";
 import Header from "../../../components/layout/Header/Header.jsx";
 import { useEffect, useState } from "react";
-import "./HomePage.css";
 import { Icon } from "@iconify/react";
 import API_URL from "../../../../config/api.js";
 import Footer from "../../../components/layout/Footer/Footer.jsx";
 import Loading from "../../../components/ui/Loading/Loading.jsx";
 import { useRef } from "react";
 import { Carousel } from "bootstrap";
+import Nofications from "../../../components/ui/Nofications/Nofications.jsx";
 
 export default function HomePage({ loading, setLoading }) {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [displayLoginNofication, setDisplayLoginNofication] = useState(false);
+    const [displayLoginNofication, setDisplayLoginNofication] = useState({
+        display: false,
+        mess: ""
+    });
     const [invoiceNofication, setInvoiceNofication] = useState({
         status: false,
         mess: "",
@@ -47,9 +50,16 @@ export default function HomePage({ loading, setLoading }) {
     useEffect(() => {
         const handleShowDialog = () => {
             if (location.state?.loginComplete) {
-                setDisplayLoginNofication(true);
+                setDisplayLoginNofication(() => ({
+                    display: true,
+                    mess: "Đăng nhập thành công"
+                }));
                 const timer = setTimeout(() => {
-                    setDisplayLoginNofication(false);
+                    setDisplayLoginNofication((prev) => ({
+                        ...prev,
+                        display: false,
+                        mess: "",
+                    }));
                     navigate("/home", {
                         replace: true,
                         state: null,
@@ -74,10 +84,11 @@ export default function HomePage({ loading, setLoading }) {
 
         return () => carousel.dispose();
     }, [loading]);
+    
 
     let timeRef = useRef(null);
     const displayInvoiceNofication = () => {
-        if(timeRef.current === null) return; 
+        if (timeRef.current === null) return;
         clearTimeout(timeRef.current);
         if (selectedMonth === "" || year === "") {
             setInvoiceNofication({
@@ -117,6 +128,7 @@ export default function HomePage({ loading, setLoading }) {
                             id="carouselId"
                             className="carousel slide my-5"
                             data-bs-pause="false"
+                            data-bs-touch="true"
                         >
                             <div className="carousel-indicators">
                                 <button
@@ -135,6 +147,26 @@ export default function HomePage({ loading, setLoading }) {
                                     type="button"
                                     data-bs-target="#carouselId"
                                     data-bs-slide-to="2"
+                                ></button>
+                                <button
+                                    type="button"
+                                    data-bs-target="#carouselId"
+                                    data-bs-slide-to="3"
+                                ></button>
+                                <button
+                                    type="button"
+                                    data-bs-target="#carouselId"
+                                    data-bs-slide-to="4"
+                                ></button>
+                                <button
+                                    type="button"
+                                    data-bs-target="#carouselId"
+                                    data-bs-slide-to="5"
+                                ></button>
+                                <button
+                                    type="button"
+                                    data-bs-target="#carouselId"
+                                    data-bs-slide-to="6"
                                 ></button>
                             </div>
 
@@ -159,6 +191,34 @@ export default function HomePage({ loading, setLoading }) {
                                         className="w-100 d-block"
                                     />
                                 </div>
+
+                                <div className="carousel-item">
+                                    <img
+                                        src="/crs-4.webp"
+                                        className="w-100 d-block"
+                                    />
+                                </div>
+
+                                <div className="carousel-item">
+                                    <img
+                                        src="/crs-5.webp"
+                                        className="w-100 d-block"
+                                    />
+                                </div>
+
+                                <div className="carousel-item">
+                                    <img
+                                        src="/crs-6.webp"
+                                        className="w-100 d-block"
+                                    />
+                                </div>
+
+                                <div className="carousel-item">
+                                    <img
+                                        src="/crs-7.webp"
+                                        className="w-100 d-block"
+                                    />
+                                </div>
                             </div>
 
                             <button
@@ -169,8 +229,8 @@ export default function HomePage({ loading, setLoading }) {
                             >
                                 <div className="icon-carou">
                                     <Icon
-                                        icon="at-icons:previous"
-                                        width="30px"
+                                        icon="ooui:arrow-next-rtl"
+                                        width="20px"
                                     />
                                 </div>
                             </button>
@@ -182,40 +242,30 @@ export default function HomePage({ loading, setLoading }) {
                                 data-bs-slide="next"
                             >
                                 <div className="icon-carou">
-                                    <Icon icon="at-icons:next" width="30px" />
+                                    <Icon
+                                        icon="ooui:arrow-next-ltr"
+                                        width="20px"
+                                    />
                                 </div>
                             </button>
                         </div>
                     </div>
                     {displayLoginNofication && (
-                        <div
-                            className="login-dialog-nofications show-dialog"
-                            style={{ fontWeight: "bold" }}
-                        >
-                            <div className="wrapper-dialog">
-                                <div className="d-flex mb-1 dialog-content justify-content-between">
-                                    <p className="mb-0">Đăng nhập thành công</p>
-                                    <div className="close-dialog">
-                                        <Icon
-                                            icon="ant-design:close-circle-outlined"
-                                            onClick={() =>
-                                                setDisplayLoginNofication(false)
-                                            }
-                                            className="ms-2 cursor"
-                                            width={"28px"}
-                                        />
-                                    </div>
-                                </div>
-                                <p className="mb-0 progress-bar"></p>
-                            </div>
-                        </div>
+                        <Nofications
+                            nofications={displayLoginNofication}
+                            setNofications={setDisplayLoginNofication}
+                        />
                     )}
                     <div className="container main-content">
                         <div className="invoice-section my-3">
                             <div className="px-4 py-3 invoice-container">
                                 {invoiceNofication.status && (
-                                    <div className="text-white warning-nofications position-absolute">
-                                        {invoiceNofication.mess}
+                                    <div className="warning-nofications position-absolute">
+                                        <Icon
+                                            icon={"andrsrxn:warning-circle"}
+                                            width={"20px"}
+                                        />
+                                        <span>{invoiceNofication.mess}</span>
                                     </div>
                                 )}
                                 <div style={{ flex: 1, color: "white" }}>
@@ -329,7 +379,8 @@ export default function HomePage({ loading, setLoading }) {
                                         style={{
                                             display: "flex",
                                             justifyContent: "start",
-                                            paddingBottom: "50px",
+                                            paddingTop: "20px",
+                                            paddingBottom: "30px",
                                             gap: "10px",
                                         }}
                                     >

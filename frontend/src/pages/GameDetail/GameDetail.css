@@ -1,9 +1,8 @@
 .detail-title {
-    display: grid;
-    grid-template-columns: 0.5fr 9.5fr;
-    gap: 10px;
+    gap: 50px;
     border-radius: 12px;
-    background-color: black;
+    background-color: #000000;
+    height: 116px;
     max-height: 150px;
 }
 
@@ -14,7 +13,13 @@
 }
 
 .detail-content {
-    background-color: brown;
+    display: flex;
+    gap: 10px;
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    color: white;
+    font-weight: bold;
 }
 
 .detail-content-grid {
@@ -24,56 +29,329 @@
     flex-wrap: wrap;
 }
 
+.background-img-game {
+    position: absolute;
+    left: 20vw;
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 60%,
+        black 100%
+    );
+    z-index: 0;
+    width: calc(100% - 20vw);
+}
 
-.packgame
-{
+.topup-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.packgame {
     border-radius: 10px;
     display: grid;
     gap: 20px;
     grid-template-columns: repeat(5, 1fr);
 }
 
-.pack-img img
-{
+.pack-img img {
     width: 100%;
     height: 100%;
     border-radius: 12px;
 }
 
-.pack-container
+
+.pack-clicked
 {
-    height: 250px;
+    min-height: 250px;
     border-radius: 10px;
     color: white;
     padding: 8px 8px;
     display: flex;
-    flex-direction: column; 
-    background-color: #27272a;
-    transition: 0.2s ease-in;
-    border: 2px solid transparent;
+    flex-direction: column;
+    background-color: #191e32;
+    transition: transform 0.2s linear;
+    animation: waveIn 1s linear;
+    border: 1px solid cyan;
 }
 
-.pack-container:hover
+.icon-clicked
 {
-    transform: translateY(-5px);
-    border: 2px solid red;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    border-radius: 50%;
+    background-color: #2b7fff;
+    width: 20px;
+    padding: 2px;
+    height: 20px;
+    top: 3px;
+    left: 3px;
 }
 
-.saves-form
-{
-    background-color: green;
+.pack-container {
+    min-height: 250px;
     border-radius: 10px;
-    width: 65%;
+    color: white;
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column;
+    background-color: #27272a;
+    transition: transform 0.2s linear;
+    animation: waveIn 1s linear;
+    border: 1px solid transparent;
 }
 
-.cart
+.pack-clicked:hover
 {
-    background-color: blue;
+    transform: translateY(-3px);
+}
+
+.pack-container:hover {
+    transform: translateY(-3px);
+    border: 1px solid cyan;
+}
+
+.pack-clicked:active,
+.pack-container:active {
+    transform: scale(0.92);
+}
+
+.form-container {
+    background-color: #18181b;
+    border-radius: 10px;
+    max-width: 850px;
+    padding: 20px;
+    scroll-margin-top: 100vh;
+}
+
+.select-server-container {
+    padding-left: 40px;
+    background-color: #1a2238;
+    border: 1px #2d3748 solid;
+    border-radius: 5px;
+    height: 37px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-right: 5px;
+    cursor: pointer;
+}
+
+.select-server:hover {
+    background-color: #7c3aed;
+}
+
+.select-server:first-child:hover {
+    border-radius: 5px 5px 0 0;
+}
+.select-server:last-child:hover {
+    border-radius: 0 0 5px 5px;
+}
+.select-server:hover {
+    border-radius: 5px;
+}
+
+.form-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.cart {
+    background-color: #18181b;
     border-radius: 10px;
     position: sticky;
     top: 90px;
     min-height: 50px;
-    padding: 10px;
+    padding: 20px;
     align-self: self-start;
-    text-align: center;
+}
+
+.cart-title {
+    display: flex;
+    align-items: center;
+}
+
+.cart-item {
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    margin-right: 5px;
+    background-color: #1e1e21;
+    padding: 10px;
+    font-size: 13px;
+    
+    display: grid;
+    grid-template-columns: 2fr 8fr;
+    gap: 10px;
+}
+
+.cart-item:hover {
+    border: 1px solid var(--button-text-hover);
+    transition: 0.1s ease-out;
+}
+
+.btn-remove {
+    color: gray;
+}
+
+.btn-remove:hover {
+    color: red;
+}
+
+.btn-plus:hover,
+.btn-minus:hover {
+    background-color: gray;
+    filter: brightness(1.3);
+    border-radius: 5px;
+}
+
+.mobile-cart {
+    display: none;
+}
+
+.topup-desc
+{
+    color: white;
+    font-weight: bold;
+    margin-top: 20px;
+    background-color: #18181b;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.desc-img img
+{
+    max-width: 100%;
+    min-height: 100%;
+}
+
+@media (min-width: 320px) and (max-width: 576.9px) {
+    .packgame {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .topup-container {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container
+    {
+        display: none;
+    }
+
+    .cart {
+        display: none;
+    }
+
+    .cart-item
+    {
+        gap: 0px;
+    }
+
+
+    .mobile-cart {
+        position: fixed;
+        background-color: #18181b;
+        bottom: 0;
+        left: 0;
+        z-index: 201;
+        display: block;
+        width: 100vw;
+    }
+
+    .mobile-cart-nav
+    {
+        position: absolute;
+        background-color: #18181b;
+        font-weight: bold;
+        bottom: -1px;
+        left: 0;
+        z-index: 200;
+        min-height: 100vh;
+        width: 100vw;
+    }
+
+    .background-img-game {
+        opacity: 0.7;
+    }
+}
+
+@media (min-width: 577px) and (max-width: 769.9px) {
+    .packgame {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .topup-container {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container
+    {
+        display: none;
+    }
+
+    .cart {
+        display: none;
+    }
+
+    .mobile-cart {
+        position: fixed;
+        background-color: red;
+        bottom: 0;
+        left: 0;
+        opacity: 1;
+        display: block;
+        width: 100vw;
+    }
+}
+
+@media (min-width: 770px) and (max-width: 991.9px) {
+    .packgame {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .topup-container {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container
+    {
+        display: none;
+    }
+
+    .cart {
+        display: none;
+    }
+
+    .mobile-cart {
+        position: fixed;
+        background-color: red;
+        bottom: 0;
+        left: 0;
+        display: block;
+        width: 100vw;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.9px) {
+    .packgame {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .form-container {
+        max-width: 610px;
+    }
+
+    .form-info {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.9px) {
+    .form-container {
+        max-width: 730px;
+    }
 }
