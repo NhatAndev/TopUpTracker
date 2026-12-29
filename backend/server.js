@@ -10,7 +10,12 @@ import {
     getDataGameBySlug,
     getAllGame,
 } from "./controller/game/gameController.js";
-import { createGameForm } from "./controller/game/saveForm.js";
+import {
+    createGameForm,
+    editForm,
+    getListFormGame,
+    removeForm,
+} from "./controller/game/formController.js";
 
 dotenv.config();
 const app = express();
@@ -18,7 +23,7 @@ app.set("trust proxy", 1);
 app.use(
     cors({
         // origin: "https://hist-step-explanation-portion.trycloudflare.com",
-        origin: "http://localhost:5173",
+        origin: ["http://localhost:5173", "http://10.10.0.40:5173"],
         // origin: "http://localhost:4173",
         credentials: true,
     }),
@@ -47,11 +52,12 @@ app.get("/check-login", checkLogin);
 app.get("/list-game", getAllGame);
 app.post("/logout", logout);
 app.post("/auth/reset-pass", resetPass);
-app.post("/saves-form", createGameForm);
+app.post("/saved-form", createGameForm);
+app.get("/:slug/saved-form", getListFormGame);
+app.delete("/:slug/saved-form/:formId", removeForm);
+app.patch("/:slug/saved-form/:formId", editForm);
 
 app.get("/games/:slug", getDataGameBySlug);
 const PORT = 3000;
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-});
+app.listen(PORT, "0.0.0.0");

@@ -26,7 +26,7 @@ export default function Header() {
             <div className="container mx-auto">
                 <div className="header-content">
                     <img
-                        src="/logo_web.webp"
+                        src="/logo_web.gif"
                         className="cursor"
                         alt="logo trang web"
                         width="123px"

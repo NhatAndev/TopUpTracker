@@ -1,18 +1,18 @@
 import API_URL from "../../../config/api.js";
 const NOFICATION_TIME = 3000;
 
-export async function createForm(accountName, gameId, server, uid) {
-    const respone = await fetch(`${API_URL}/saves-form`, {
+export async function createForm(gameId, server, uid, formName) {
+    const respone = await fetch(`${API_URL}/saved-form`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
         credentials: "include",
         body: JSON.stringify({
-            accountName: accountName,
             gameId: gameId,
             server: server,
             uid: uid,
+            formName: formName,
         }),
     });
 
@@ -70,12 +70,13 @@ export const getDataGame = async (
  * @param {*} setClickCount state lưu số lượng click hiện tại
  * @param {*} param3 có thể để trống, tham số này truyền vào resetClick để thiết lập lại số lần click
  */
-const customSetTimeOut = (
+export const customSetTimeOut = (
     ref,
     setNofication,
     setClickCount,
     { resetClick = false },
 ) => {
+    clearTimeout(ref.current);
     ref.current = setTimeout(() => {
         setNofication(() => ({
             display: false,
@@ -88,16 +89,13 @@ const customSetTimeOut = (
 };
 
 export const validFormGameDetail = async (
-    selectServer,
-    uid,
-    user,
-    game,
+    { isEmpty = false, errUID = false },
     setNofication,
     validFormRef,
     setClickCount,
     resetClick,
 ) => {
-    if (selectServer === "" || uid === "") {
+    if (isEmpty) {
         setNofication(() => ({
             display: true,
             mess: "Không được để trống các trường",
@@ -108,36 +106,23 @@ export const validFormGameDetail = async (
 
         return;
     }
-    const data = await createForm(
-        user.accountName,
-        game.gameId,
-        selectServer,
-        uid,
-    );
-    if (!data.status) {
+
+    if (errUID) {
         setNofication(() => ({
             display: true,
-            mess: data.mess,
+            mess: "UID không hợp lệ",
         }));
         customSetTimeOut(validFormRef, setNofication, setClickCount, {
             resetClick: resetClick,
         });
+
         return;
     }
-
-    setNofication(() => ({
-        display: true,
-        mess: data.mess,
-    }));
-
-    customSetTimeOut(validFormRef, setNofication, setClickCount, {
-        resetClick: resetClick,
-    });
 };
 
 export const showNotificationCart = (
     setNofication,
-    cartRef,
+    notificationRef,
     packName,
     setClickCount,
     resetClick,
@@ -148,7 +133,7 @@ export const showNotificationCart = (
         messCart: packName,
     }));
 
-    customSetTimeOut(cartRef, setNofication, setClickCount, {
+    customSetTimeOut(notificationRef, setNofication, setClickCount, {
         resetClick: resetClick,
     });
 };
@@ -165,10 +150,9 @@ export function setCartQuantity(cart, c, isPlus) {
     );
 }
 
-export const clearTimeOutRef = (notificationRef) => {
-    notificationRef.forEach((item) => {
-        clearTimeout(item.current);
-    });
+export const clearTimeOutRef = (ref) => {
+    clearTimeout(ref.current);
+    ref.current = null;
 };
 
 export const truncateWhenResizeWindow = (setCurrentScreen) => {
@@ -176,4 +160,106 @@ export const truncateWhenResizeWindow = (setCurrentScreen) => {
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
+};
+
+export const saveForm = async (
+    game,
+    selectServer,
+    uid,
+    formName,
+    notificationRef,
+    setNofication,
+    setClickCount,
+    resetClick,
+    shouldCloseModal,
+    setLoading,
+) => {
+    const data = await createForm(game.gameId, selectServer, uid, formName);
+    setLoading(true);
+    if (!data.status) {
+        shouldCloseModal(false);
+        setNofication(() => ({
+            display: true,
+            mess: data.mess,
+        }));
+        setLoading(false);
+        customSetTimeOut(notificationRef, setNofication, setClickCount, {
+            resetClick: resetClick,
+        });
+        return;
+    }
+
+    setLoading(false);
+    shouldCloseModal(true);
+
+    setNofication(() => ({
+        display: true,
+        mess: data.mess,
+    }));
+
+    customSetTimeOut(notificationRef, setNofication, setClickCount, {
+        resetClick: resetClick,
+    });
+};
+
+export const getFormGameById = async (slug, setListForm) => {
+    const respone = await fetch(`${API_URL}/${slug}/saved-form`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include"
+    });
+
+    const data = await respone.json();
+
+    setListForm(data.data);
+};
+
+export const loadForm = (
+    chosenForm,
+    listServer,
+    setServer,
+    setUID,
+    setNofication,
+    notificationRef,
+    setClickCount,
+) => {
+    const serverName = listServer.find(
+        (item) => item.serverId === chosenForm.serverId,
+    ).serverName;
+    const uid = chosenForm.uid;
+
+    setServer(serverName);
+
+    setUID(uid);
+
+    if (serverName && uid) {
+        setNofication(() => ({
+            display: true,
+            mess: `Tải form ${chosenForm.formName} thành công`,
+        }));
+        setClickCount((c) => c + 1);
+
+        customSetTimeOut(notificationRef, setNofication, setClickCount, {
+            resetClick: true,
+        });
+    }
+};
+
+export const notificationCart = (
+    packName,
+    notificationRef,
+    setClickCount,
+    setNofication,
+) => {
+    clearTimeOutRef(notificationRef);
+    setClickCount((c) => c + 1);
+    showNotificationCart(
+        setNofication,
+        notificationRef,
+        packName,
+        setClickCount,
+        true,
+    );
 };

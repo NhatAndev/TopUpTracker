@@ -1,7 +1,15 @@
 import { Icon } from "@iconify/react";
 import { useState } from "react";
+import { closeModal } from "../../../pages/GameDetail/ModalForm/ModalForm";
 
-export default function Nofications({ click, nofications, setNofications }) {
+export default function Nofications({
+    click,
+    nofications,
+    setNofications,
+    setAnimationControlModal,
+    shouldCloseModal,
+    setRefreshForm,
+}) {
     const [close, setClose] = useState(false);
     if (nofications.mess === "") return null;
 
@@ -9,50 +17,57 @@ export default function Nofications({ click, nofications, setNofications }) {
         <>
             <div
                 className={`dialog-nofications ${!close ? "fade-in" : "fade-out"}`}
+                onAnimationStart={() => {
+                    closeModal(
+                        setAnimationControlModal,
+                        shouldCloseModal,
+                        {setRefreshForm: setRefreshForm}
+                    );
+                }}
                 onAnimationEnd={(e) => {
                     if (e.animationName === "fadeOut") {
-                        setNofications(false);
+                        setNofications({
+                            display: false,
+                            mess: "",
+                            messCart: "",
+                        });
                         setClose(false);
                     }
                 }}
             >
                 <div className="wrapper-dialog">
-                    <div className="d-flex p-3 dialog-content justify-content-between">
-                        <div className="d-flex gap-1">
-                            {!nofications.messCart ? (
-                                <>
-                                    <div className="d-flex align-items-start">
-                                        <Icon
-                                            color="#05df72"
-                                            icon="mdi:information-outline"
-                                            width={"25px"}
-                                        />
-                                    </div>
+                    <div className="dialog-content">
+                        {!nofications.messCart ? (
+                            <div className="d-flex align-items-center gap-2">
+                                <div className="d-flex align-items-start">
+                                    <Icon
+                                        color="#05df72"
+                                        icon="mdi:information-outline"
+                                        width={"25px"}
+                                    />
+                                </div>
+                                <p className="mb-0">{nofications.mess}</p>
+                            </div>
+                        ) : (
+                            <div className="d-flex gap-2">
+                                <div className="d-flex align-items-start">
+                                    <Icon
+                                        color="#05df72"
+                                        icon="coolicons:shopping-cart-alt-duotone-round"
+                                        width={"25px"}
+                                    />
+                                </div>
+                                <div>
                                     <p className="mb-0">{nofications.mess}</p>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="d-flex align-items-start">
-                                        <Icon
-                                            color="#05df72"
-                                            icon="coolicons:shopping-cart-alt-duotone-round"
-                                            width={"25px"}
-                                        />
-                                    </div>
-                                    <div>
-                                        <p className="mb-0">
-                                            {nofications.mess}
-                                        </p>
-                                        <p
-                                            style={{ fontSize: "14px" }}
-                                            className="text-secondary mb-0"
-                                        >
-                                            {nofications.messCart} x1
-                                        </p>
-                                    </div>
-                                </>
-                            )}
-                        </div>
+                                    <p
+                                        style={{ fontSize: "14px" }}
+                                        className="text-secondary mb-0"
+                                    >
+                                        {nofications.messCart} x1
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                         <div>
                             <div
                                 onClick={() => {

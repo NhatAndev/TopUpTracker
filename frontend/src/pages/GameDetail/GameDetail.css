@@ -7,9 +7,19 @@
 }
 
 .detail-img img {
-    max-width: 94px;
+    width: 84px;
     height: 84px;
     border-radius: 10px;
+}
+
+.empty-cart {
+    color: white;
+    border: 1px dashed white;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .detail-content {
@@ -142,6 +152,7 @@
 
 .select-server:hover {
     background-color: #7c3aed;
+    /* border-radius: 5px; */
 }
 
 .select-server:first-child:hover {
@@ -150,8 +161,24 @@
 .select-server:last-child:hover {
     border-radius: 0 0 5px 5px;
 }
-.select-server:hover {
-    border-radius: 5px;
+
+.dropdown-server
+{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: 0.2s;
+}
+
+.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.btn-form:hover
+{
+    color: #60a5fa !important;
 }
 
 .form-info {
@@ -182,7 +209,7 @@
     background-color: #1e1e21;
     padding: 10px;
     font-size: 13px;
-    
+
     display: grid;
     grid-template-columns: 2fr 8fr;
     gap: 10px;
@@ -228,6 +255,15 @@
     min-height: 100%;
 }
 
+
+.mobile-cart-open {
+    animation: mobileCartOpen 0.3s forwards;
+}
+
+.mobile-cart-close {
+    animation: mobileCartClose 0.3s forwards;
+}
+
 @media (min-width: 320px) and (max-width: 576.9px) {
     .packgame {
         grid-template-columns: repeat(2, 1fr);
@@ -245,12 +281,6 @@
     .cart {
         display: none;
     }
-
-    .cart-item
-    {
-        gap: 0px;
-    }
-
 
     .mobile-cart {
         position: fixed;
@@ -299,11 +329,23 @@
 
     .mobile-cart {
         position: fixed;
-        background-color: red;
+        background-color: #18181b;
         bottom: 0;
         left: 0;
-        opacity: 1;
+        z-index: 201;
         display: block;
+        width: 100vw;
+    }
+
+    .mobile-cart-nav
+    {
+        position: absolute;
+        background-color: #18181b;
+        font-weight: bold;
+        bottom: -1px;
+        left: 0;
+        z-index: 200;
+        min-height: 100vh;
         width: 100vw;
     }
 }
@@ -328,10 +370,23 @@
 
     .mobile-cart {
         position: fixed;
-        background-color: red;
+        background-color: #18181b;
         bottom: 0;
         left: 0;
+        z-index: 201;
         display: block;
+        width: 100vw;
+    }
+
+    .mobile-cart-nav
+    {
+        position: absolute;
+        background-color: #18181b;
+        font-weight: bold;
+        bottom: -1px;
+        left: 0;
+        z-index: 200;
+        min-height: 100vh;
         width: 100vw;
     }
 }

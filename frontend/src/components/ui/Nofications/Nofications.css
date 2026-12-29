@@ -2,7 +2,7 @@
     position: fixed;
     top: 20px;
     right: 20px;
-    z-index: 300;
+    z-index: 400;
     min-height: 76px;
     min-width: 384px;
     padding: 0 6px;
@@ -18,6 +18,13 @@
     color: #f1f5f9;
     isolation: isolate;
     overflow: hidden;
+}
+
+.dialog-content
+{
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem;
 }
 
 .progress-bar::before {

@@ -27,7 +27,7 @@ export default defineConfig({
     preview: {
         host: "0.0.0.0",
         allowedHosts: [
-            "hist-step-explanation-portion.trycloudflare.com",
+            // "hist-step-explanation-portion.trycloudflare.com",
         ],
     },
 });

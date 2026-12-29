@@ -5,7 +5,7 @@
     height: 70px;
     display: flex;
     align-items: center;
-    z-index: 100;
+    z-index: 70;
     backdrop-filter: blur(8px);
 }
 
@@ -28,7 +28,7 @@
 }
 
 .user-information {
-    min-width: 280px;
+    min-width: 300px;
     min-height: 100px;
     background-color: #18181b;
     position: absolute;

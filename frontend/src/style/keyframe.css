@@ -18,7 +18,23 @@
     }
 }
 
+@keyframes mobileCartOpen {
+    0% {
+        transform: translateY(100%);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
 
+@keyframes mobileCartClose {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(100%);
+    }
+}
 
 
 @keyframes waveIn {
@@ -77,5 +93,36 @@
     }
     to {
         transform: scaleX(0);
+    }
+}
+
+@keyframes modal-open {
+    0% {
+        opacity: 0;
+        transform: scale(.92);
+        filter: blur(5px);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.02);
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes modal-close {
+    from {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(.96);
+        filter: blur(3px);
     }
 }

@@ -26,6 +26,7 @@ export async function login(req, res) {
 
     if (solvePassword) {
         req.session.user = {
+            userId: account.userId,
             userName: user.userName,
             accountName: account.accountName,
             role: account.role,
