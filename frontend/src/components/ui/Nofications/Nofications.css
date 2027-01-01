@@ -20,6 +20,7 @@
     overflow: hidden;
 }
 
+
 .dialog-content
 {
     display: flex;
@@ -33,7 +34,7 @@
     width: 100%;
     position: absolute;
     left: 0;
-    animation: progress-bar 3s linear;
+    animation: progress-bar 4s linear;
     transform-origin: left;
     border-radius: 10px;
     bottom: 0;

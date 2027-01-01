@@ -1,47 +1,27 @@
-/**
- *
- * @param {*} selectServer
- * @param {*} uid
- * @param {*} validateFormGame
- * @param {*} setModal
- * @param {*} ModalSave
- * @param {*} setAnimationOpenModal
- * @returns
- */
-
 import API_URL from "../../../../config/api";
-import { customSetTimeOut } from "../GameDetail";
+import { validFormGame } from "../GameDetail";
 
 export const openSaveFormModal = (
     selectServer,
     uid,
-    validateFormGame,
+    setClickCount,
+    setNofication,
     setModal,
     ModalSave,
     setAnimationOpenModal,
 ) => {
-    if (selectServer === "" || uid === "") {
-        validateFormGame({ isEmpty: true });
+    if(!validFormGame(selectServer, uid, setClickCount, setNofication)) 
         return;
-    }
 
-    if (!/^\d+$/.test(Number(uid))) {
-        validateFormGame({ errUID: true });
-        return;
-    }
-
-    setModal(() => ({
-        open: true,
-        type: ModalSave,
-        title: "Thông tin lưu form",
-    }));
-    setAnimationOpenModal((prev) => ({
-        open: prev.open + 1,
-        close: false,
-    }));
+    managerOpenModal(
+        setModal,
+        ModalSave,
+        "Thông tin lưu form",
+        setAnimationOpenModal,
+    );
 };
 
-export const managerOpenModalSavedForm = (
+export const managerOpenModal = (
     setModal,
     ModalType,
     title,
@@ -72,9 +52,8 @@ export const requestRemoveForm = async (
     formName,
     setLoading,
     setNofication,
-    notificationRef,
-    setClickCount,
     shouldCloseModal,
+    setClickCount,
 ) => {
     const respone = await fetch(`${API_URL}/${slug}/saved-form/${formId}`, {
         method: "DELETE",
@@ -90,22 +69,18 @@ export const requestRemoveForm = async (
             display: true,
             mess: `Xóa form ${formName} không thành công`,
         }));
+        setClickCount((c) => c + 1);
 
-        customSetTimeOut(notificationRef, setNofication, setClickCount, {
-            resetClick: true,
-        });
+        return;
     }
 
     setLoading(false);
     shouldCloseModal(true);
+    setClickCount((c) => c + 1);
     setNofication(() => ({
         display: true,
         mess: `Xóa form ${formName} thành công`,
     }));
-
-    customSetTimeOut(notificationRef, setNofication, setClickCount, {
-        resetClick: true,
-    });
 };
 
 export const requestEditForm = async (
@@ -114,7 +89,6 @@ export const requestEditForm = async (
     formName,
     uid,
     server,
-    notificationRef,
     setLoading,
     shouldCloseModal,
     setNofication,
@@ -143,23 +117,14 @@ export const requestEditForm = async (
             display: true,
             mess: data.mess,
         }));
-        setClickCount(c => c + 1);
-
-        customSetTimeOut(notificationRef, setNofication, setClickCount, {
-            resetClick: true,
-        });
-    }else 
-    {
+        setClickCount((c) => c + 1);
+    } else {
         setLoading(false);
         shouldCloseModal(false);
         setNofication(() => ({
             display: true,
             mess: data.mess,
         }));
-        setClickCount(c => c + 1);
-
-        customSetTimeOut(notificationRef, setNofication, setClickCount, {
-            resetClick: true,
-        });
+        setClickCount((c) => c + 1);
     }
 };

@@ -1,25 +1,21 @@
 import { Icon } from "@iconify/react";
 import { useNavigate } from "react-router-dom";
 import { handleLogOut, handleNavigate, showUserInformation } from "./Header.js";
-import { useEffect, useState } from "react";
 import UserInformation from "./UserInformation.jsx";
-import { toggleDialog } from "../../../../config/toggleDialog.js";
+import { useEffect, useState } from "react";
 
 export default function Header() {
     const navigate = useNavigate();
     const [showUser, setShowUser] = useState(false);
     const [user, setUser] = useState(null);
-
+    
     useEffect(() => {
-        toggleDialog(setShowUser, ".user-information");
+        const handleShowUser = async () => {
+            const data = await showUserInformation(setShowUser);
+            setUser(data.user);
+        };
+        handleShowUser();
     }, []);
-
-    const handleShowUser = async () => {
-        const data = await showUserInformation(setShowUser);
-
-        setUser(data.user);
-        setShowUser(!showUser);
-    };
 
     return (
         <div className="header-page">
@@ -39,7 +35,7 @@ export default function Header() {
                                 icon="andrsrxn:user-circle"
                                 width={"30px"}
                                 onClick={() => {
-                                    handleShowUser();
+                                    setShowUser((prev) => !prev);
                                 }}
                             ></Icon>
                             <div className="text-white">
@@ -48,6 +44,7 @@ export default function Header() {
                                         handleLogOut={handleLogOut}
                                         navigate={navigate}
                                         user={user}
+                                        setShowUser={setShowUser}
                                     />
                                 )}
                             </div>

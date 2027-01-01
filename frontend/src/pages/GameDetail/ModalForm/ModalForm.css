@@ -77,6 +77,47 @@
     scrollbar-color: #858585 transparent;
 }
 
+
+/* MODAL CONFIRM CHECKOUT */
+
+.checkout-container
+{
+    max-height: 500px;
+    overflow: auto;
+    .checkout-detail
+    {
+        margin-bottom: 0px;
+        .checkout-info
+        {
+            background-color: #151520;
+            border: 1px solid white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .cart-info
+        {
+            border-top: 2px solid #4B5563;
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+    }
+
+    .order-info
+    {
+        margin-bottom: 30px;
+        .account-info
+        {
+            background-color: #151520;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    }
+}
+
 @media (max-width: 570px) {
     .form-title {
         max-width: 75vw;

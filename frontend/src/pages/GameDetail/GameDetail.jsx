@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Header from "../../components/layout/Header/Header.jsx";
 import Footer from "../../components/layout/Footer/Footer.jsx";
@@ -7,25 +7,25 @@ import { Icon } from "@iconify/react";
 import { useRef } from "react";
 import {
     addToCart,
-    clearTimeOutRef,
+    requestcreateInvoice,
     getDataGame,
     getFormGameById,
     notificationCart,
     saveForm,
     setCartQuantity,
     truncateWhenResizeWindow,
-    validFormGameDetail,
+    validFormGame,
+    totalPrice,
+    totalProduct,
 } from "./GameDetail.js";
 import Nofications from "../../components/ui/Nofications/Nofications.jsx";
 import {
+    ModalCheckout,
     ModalForm,
     ModalSave,
     ModalSavedForm,
 } from "./ModalForm/ModalForm.jsx";
-import {
-    managerOpenModalSavedForm,
-    openSaveFormModal,
-} from "./ModalForm/ModalForm.js";
+import { managerOpenModal, openSaveFormModal } from "./ModalForm/ModalForm.js";
 
 export default function GameDetail({ user, loading, setLoading }) {
     const { slug } = useParams();
@@ -35,15 +35,26 @@ export default function GameDetail({ user, loading, setLoading }) {
     const [servers, setServers] = useState(null);
     const [selectServer, setSelectServer] = useState("");
     const [uid, setUID] = useState("");
+    const [clickCount, setClickCount] = useState(0);
+    const [cart, setCart] = useState([]);
+    const [mobileCart, setMobileCart] = useState(false);
+    const [openMobileCart, setOpenMobileCart] = useState(false);
+
+    const [listForm, setListForm] = useState([]);
+    const [shouldCloseModal, setShouldCloseModal] = useState(false);
+
+    // yêu cầu tải lại form mới nhất khi state này được trigger
+    const [refreshForm, setRefreshForm] = useState(0);
+    // prettier-ignore
+    const [currentScreenWidth, setCurrentScreenWidth] = useState(window.innerWidth);
+    const [clickedPack, setClickedPack] = useState([]);
+    const [formId, setFormId] = useState("");
+
     const [nofication, setNofication] = useState({
         display: false,
         mess: "",
         messCart: "",
     });
-    const [clickCount, setClickCount] = useState(0);
-    const [cart, setCart] = useState([]);
-    const [mobileCart, setMobileCart] = useState(false);
-    const [openMobileCart, setOpenMobileCart] = useState(false);
     const [modal, setModal] = useState({
         open: false,
         type: null,
@@ -53,30 +64,6 @@ export default function GameDetail({ user, loading, setLoading }) {
         open: 0,
         close: false,
     });
-
-    const [listForm, setListForm] = useState([]);
-    const [shouldCloseModal, setShouldCloseModal] = useState(false);
-
-    // yêu cầu tải lại form mới nhất khi state này được trigger
-    const [refreshForm, setRefreshForm] = useState(0);
-
-    const totalPrice = useMemo(() => {
-        return cart.reduce((acc, item) => {
-            return acc + item.quantity * item.unitPrice;
-        }, 0);
-    }, [cart]);
-
-    const totalProduct = useMemo(() => {
-        return cart.reduce((acc, item) => {
-            acc += item.quantity;
-            return acc;
-        }, 0);
-    }, [cart]);
-
-    const [currentScreenWidth, setCurrentScreenWidth] = useState(
-        window.innerWidth,
-    );
-    const [clickedPack, setClickedPack] = useState([]);
 
     useEffect(() => {
         return truncateWhenResizeWindow(setCurrentScreenWidth);
@@ -90,30 +77,32 @@ export default function GameDetail({ user, loading, setLoading }) {
         getFormGameById(slug, setListForm);
     }, [slug, refreshForm]);
 
-    let scrollRef = useRef(null);
+    useEffect(() => {
+        if (mobileCart) document.body.style.overflow = "hidden";
 
-    const notificationRef = useRef(null);
+        return () => (document.body.style.overflow = "auto");
+    }, [mobileCart]);
 
-    // prettier-ignore
-    const validateFormGame = async ({ isEmpty, errUID }) => {
-        clearTimeOutRef(notificationRef);
-        setClickCount(c => c + 1);
-        validFormGameDetail(
-            { isEmpty, errUID }, setNofication, 
-            notificationRef, setClickCount, true
-        );
-    };
+    const scrollRef = useRef(null);
 
     // prettier-ignore
     const handleSaveForm = async (formName, setLoading) => {
-        clearTimeOutRef(notificationRef);
         setClickCount(c => c + 1);
         saveForm(
             game, selectServer, uid, formName,
-            notificationRef, setNofication, setClickCount, true,
-            setShouldCloseModal, setLoading
+            setNofication, setShouldCloseModal, setLoading
         );
     };
+
+    // prettier-ignore
+    const onCreateInvoice = useCallback((setLoading) => {
+        
+        return requestcreateInvoice(
+            formId, selectServer, uid, servers, cart, 
+            setCart, setClickedPack, setNofication, setClickCount, setLoading,
+            setShouldCloseModal
+        );
+    }, [formId, cart, selectServer, servers, uid]);
 
     return (
         <>
@@ -129,6 +118,9 @@ export default function GameDetail({ user, loading, setLoading }) {
                             setAnimationControlModal={setAnimationControlModal}
                             shouldCloseModal={shouldCloseModal}
                             setRefreshForm={setRefreshForm}
+                            scrollRef={scrollRef}
+                            modal={modal}
+                            ModalType={ModalCheckout}
                         />
                     )}
                     {modal.open && (
@@ -149,9 +141,11 @@ export default function GameDetail({ user, loading, setLoading }) {
                             setUID={setUID}
                             listServer={servers}
                             setNofication={setNofication}
-                            notificationRef={notificationRef}
                             setClickCount={setClickCount}
                             setRefreshForm={setRefreshForm}
+                            setFormId={setFormId}
+                            onCreateInvoice={onCreateInvoice}
+                            cart={cart}
                         />
                     )}
                     <Header />
@@ -221,20 +215,14 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                     Thông tin tài khoản
                                                 </h4>
                                             </div>
-                                            {/*
-                                                Truyền isEmpty hoặc errUID để tái sử dụng các logic
-                                                kiểm tra dữ liệu rỗng và UID không hợp lệ đã được
-                                                xử lý trong handleSaveFormGame.
-                                            */}
                                             {/* prettier-ignore */}
                                             <div
                                                 className="d-flex gap-2 cursor text-white align-items-center"
                                             >
-                                                {/* prettier-ignore */}
                                                 <div 
                                                     onClick={() => 
                                                         openSaveFormModal(
-                                                            selectServer, uid, validateFormGame,
+                                                            selectServer, uid, setClickCount, setNofication,
                                                             setModal, ModalSave, setAnimationControlModal,
                                                         )
                                                     }
@@ -244,19 +232,23 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                         Lưu form
                                                     </h6>
                                                 </div>
-                                                {/* prettier-ignore */}
                                                 {listForm.length !== 0 && 
                                                     <div
                                                         onClick={() =>
-                                                            managerOpenModalSavedForm(
+                                                            managerOpenModal(
                                                                 setModal, ModalSavedForm,
                                                                 "Danh sách form đã lưu", setAnimationControlModal
                                                             )
                                                         }
-                                                        className="btn-form d-flex align-items-center">
+                                                        className="btn-form d-flex align-items-center"
+                                                        data-tooltip={`Số lượng form (${listForm.length})`}
+                                                    >
                                                         <Icon width="20px" icon="ion:bookmark"/>
-                                                        <h6 style={{ fontSize: "12px" }} className="mb-0 fw-bold">
-                                                            Danh sách form
+                                                        <h6 
+                                                            style={{ fontSize: "12px" }} 
+                                                            className="mb-0 fw-bold"
+                                                        >
+                                                            Đã lưu
                                                         </h6>
                                                     </div>
                                                 }
@@ -295,7 +287,10 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                 <span>Server</span>
                                                 <div
                                                     className="mt-2"
-                                                    onClick={() => setOpenListServer((prev) => !prev)}
+                                                    onClick={() => {
+                                                        setOpenListServer((prev) => !prev);
+                                                        setFormId("");
+                                                    }}
                                                 >
                                                     <div className="input-wrapper">
                                                         <div className="select-server-container">
@@ -371,7 +366,10 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                                 border: "1px #2d3748 solid",
                                                             }}
                                                             value={uid}
-                                                            onChange={(e) => setUID(e.target.value)}
+                                                            onChange={(e) => {
+                                                                setUID(e.target.value);
+                                                                setFormId("");
+                                                            }}
                                                             type="text"
                                                             className="form-control text-white"
                                                         />
@@ -426,11 +424,10 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                                     ...prev,
                                                                     {packId: pack.topUpId}
                                                                 ]);
-
                                                                 setCart((prev) => addToCart(prev, pack));
                                                                 notificationCart(
-                                                                    pack.topUpName, notificationRef, 
-                                                                    setClickCount, setNofication
+                                                                    pack.topUpName,setClickCount,
+                                                                    setNofication
                                                                 );
                                                             }}
                                                             className={
@@ -543,7 +540,7 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                         {/* prettier-ignore */}
                                                         <div>
                                                             <span style={{fontSize: "14px"}} className="text-white fw-bold">
-                                                                SL gói nạp ({totalProduct} gói)
+                                                                SL gói nạp ({totalProduct(cart)} gói)
                                                             </span>
                                                         </div>
                                                         {/* prettier-ignore */}
@@ -650,10 +647,10 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                     {/* prettier-ignore */}
                                                     <div className="text-white d-flex justify-content-between mt-3">
                                                         <span style={{fontSize: "13px"}}>
-                                                            Tạm tính ({totalProduct} sản phẩm)
+                                                            Tạm tính ({totalProduct(cart)} sản phẩm)
                                                         </span>
                                                         <span>
-                                                            {totalPrice.toLocaleString("vi-VN")} đ
+                                                            {totalPrice(cart).toLocaleString("vi-VN")} đ
                                                         </span>
                                                     </div>
                                                     <div className="text-white d-flex justify-content-between mt-3">
@@ -674,21 +671,25 @@ export default function GameDetail({ user, loading, setLoading }) {
                                                                     "bold",
                                                             }}
                                                         >
-                                                            {totalPrice.toLocaleString("vi-VN")} đ
+                                                            {totalPrice(cart).toLocaleString("vi-VN")} đ
                                                         </h4>
                                                     </div>
                                                     {/* prettier-ignore */}
                                                     <div className="mt-3 w-100">
                                                         <button
                                                             onClick={() => {
-                                                                if(selectServer === "" || uid === "")
+                                                                if(!validFormGame(selectServer, uid, setClickCount, setNofication))
                                                                 {
                                                                     scrollRef.current?.scrollIntoView({
                                                                         behavior: "smooth",
                                                                         block: "start",
                                                                     });
-                                                                    validateFormGame({isEmpty: true});
+                                                                    return;
                                                                 }
+                                                                managerOpenModal(
+                                                                    setModal, ModalCheckout, 
+                                                                    'Xác nhận thanh toán', setAnimationControlModal
+                                                                );
                                                             }}
                                                             className="btn click w-100 fw-bold btn-primary text-white"
                                                         >
@@ -709,413 +710,427 @@ export default function GameDetail({ user, loading, setLoading }) {
                             </div>
                         </div>
                     </div>
-                    <div className="mobile-cart text-white p-2">
-                        {mobileCart && (
-                            <>
-                                {/* prettier-ignore */}
+                    {mobileCart && (
+                        <>
+                            {/* prettier-ignore */}
+                            <div 
+                                style={{
+                                    position: "fixed",
+                                    inset: 0,
+                                    zIndex: 202,
+                                }}
+                            ></div>
+                            <div
+                                onAnimationEnd={(e) => {
+                                    if (e.animationName === "mobileCartClose") {
+                                        setOpenMobileCart(false);
+                                        setMobileCart(false);
+                                    }
+                                }}
+                                className={`mobile-cart-nav ${openMobileCart ? "mobile-cart-open" : "mobile-cart-close"}`}
+                            >
                                 <div
-                                    onAnimationEnd={(e) => {
-                                        if (e.animationName === "mobileCartClose") {
-                                            setOpenMobileCart(false);
-                                            setMobileCart(false);
-                                        }
+                                    className="d-flex align-items-center"
+                                    style={{
+                                        minHeight: "50px",
+                                        backgroundColor: "#18181b",
+                                        borderBottom: "1px solid gray",
+                                        color: "white",
+                                        flexShrink: 0,
                                     }}
-                                    className={`mobile-cart-nav ${openMobileCart ? "mobile-cart-open" : "mobile-cart-close"}`}
                                 >
-                                    <div
-                                        className="position-sticky top-0 start-0 d-flex align-items-center"
-                                        style={{
-                                            minHeight: "50px",
-                                            maxHeight: "60px",
-                                            zIndex: "203",
-                                            borderBottom: "1px solid gray",
-                                        }}
+                                    <div style={{ flex: 1 }}></div>
+                                    <span
+                                        style={{ flex: 6 }}
+                                        className="text-center"
                                     >
-                                        <div style={{ flex: 1 }}></div>
-                                        <span
-                                            style={{ flex: 6 }}
-                                            className="text-center"
-                                        >
-                                            Giỏ hàng & tạo hóa đơn
-                                        </span>
-                                        <div
-                                            onClick={() => {
-                                                setOpenMobileCart(false);
-                                            }}
-                                            style={{ flex: 1 }}
-                                            className="text-center"
-                                        >
-                                            <Icon icon="ant-design:close-outlined"></Icon>
-                                        </div>
-                                    </div>
-                                    {/* prettier-ignore */}
-                                    <div 
-                                        style={{
-                                            maxHeight: "80vh",
-                                            overflowY: "auto",
-                                            padding: "0 10px",
-                                            scrollbarWidth: "thin",
-                                            scrollbarColor: "#858585 transparent",
-                                        }} 
-                                        className="mt-2 text-white w-100"
-                                    >
-                                        <div className="mb-2">
-                                            {cart.length === 0? (
-                                                <>
-                                                    <div>
-                                                        <span style={{fontSize: "14px", fontWeight: "bold"}}>Giỏ hàng</span>
-                                                        <span className="text-secondary" style={{fontSize: "14px", marginLeft: "5px"}}>({totalProduct + " sản phẩm"})</span>
-                                                    </div>
-                                                    <div className="empty-cart">
-                                                        <Icon
-                                                            icon="andrsrxn:shopping-cart"
-                                                            width="50px"
-                                                        />
-                                                        <span>Giỏ hàng trống</span>
-                                                        <span>
-                                                            Chọn gói nạp để lấp đầy
-                                                        </span>
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <div className="mb-2 d-flex justify-content-between">
-                                                        <div>
-                                                            <span style={{fontSize: "14px", fontWeight: "bold"}}>Giỏ hàng</span>
-                                                            <span className="text-secondary" style={{fontSize: "14px", marginLeft: "5px"}}>({totalProduct + " sản phẩm"})</span>
-                                                        </div>
-                                                        <div>
-                                                            <span 
-                                                                onClick={() => {
-                                                                    setCart([]);
-                                                                    setClickedPack([]);
-                                                                }}
-                                                                style={{fontSize: "14px", fontWeight: "bold"}}
-                                                                className="text-danger"
-                                                            >
-                                                                Xóa tất cả
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        {
-                                                            cart.map((c) => (
-                                                            <div 
-                                                                style={{
-                                                                    border: "1px solid #3f3f46",
-                                                                    borderRadius: "10px",
-                                                                    marginRight: "5px",
-                                                                    backgroundColor: "#1e1e21",
-                                                                    padding: "10px",
-                                                                    fontSize: "13px",
-                                                                    display: "flex",
-                                                                    alignItems: "center",
-                                                                    marginBottom: "10px",
-                                                                }}
-                                                                key={c.topUpId}
-                                                            >
-                                                                <div>
-                                                                    <img 
-                                                                        style={{
-                                                                            borderRadius: "10px",
-                                                                            width: "58px"
-                                                                        }} 
-                                                                        src={`/assets/pack_game/${c.topUpImage}`} 
-                                                                        alt={c.topUpName} 
-                                                                    />
-                                                                </div>
-                                                                <div style={{flex: 1, fontSize: "13px"}} className="ms-2 me-2 d-flex flex-column">
-                                                                    <p className="mb-0 text-white">{currentScreenWidth < 340 && c.topUpName.length > 15 ? c.topUpName.slice(0, 26) + "..." : c.topUpName}</p>
-                                                                    <span>{Number(c.unitPrice).toLocaleString("vi-VN")}đ</span>
-                                                                </div>
-                                                                <div style={{height: "58px"}} className="d-flex flex-column align-items-end justify-content-between">
-                                                                    <div>
-                                                                        <Icon 
-                                                                            width="16px"
-                                                                            icon="clarity:close-line" 
-                                                                            onClick={() => {
-                                                                                setCart(item => item.filter(p => p.topUpId !== c.topUpId));
-                                                                                setClickedPack(item => item.filter(p => p.packId !== c.topUpId));
-                                                                            }}
-                                                                            className="btn-remove"
-                                                                        />
-                                                                    </div>
-                                                                    <div style={{
-                                                                            backgroundColor: "#27272a",
-                                                                            width: "60px",
-                                                                            display: "grid",
-                                                                            gridTemplateColumns: "1fr 2fr 1fr",
-                                                                            borderRadius: "5px",
-                                                                            placeItems: "center",
-                                                                            border: "1px solid #474766",
-                                                                            padding: "2px",
-                                                                            color: "white",
-                                                                            fontSize: "13px"
-                                                                        }}
-                                                                    >
-                                                                        <div 
-                                                                            onClick={() => 
-                                                                                setCart(cart => setCartQuantity(cart, c, true))
-                                                                            }
-                                                                            className="text-center cursor w-100"
-                                                                        >
-                                                                            <Icon icon="akar-icons:plus"></Icon>
-                                                                        </div>
-                                                                        <div>
-                                                                            {c.quantity}
-                                                                        </div>
-                                                                        <div 
-                                                                            onClick={() => 
-                                                                                {
-                                                                                    if(c.quantity === 1) 
-                                                                                    {
-                                                                                        setClickedPack(item => item.filter(p => p.packId !== c.topUpId));
-                                                                                        setCart(item => item.filter(p => p.topUpId !== c.topUpId));
-                                                                                    }
-                                                                                    setCart(cart => setCartQuantity(cart, c, false))
-                                                                                }
-                                                                            }
-                                                                            className="text-center cursor w-100"
-                                                                        >
-                                                                            <Icon icon="akar-icons:minus"></Icon>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>                                         
-                                                        ))}
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
-
-                                        <div 
-                                            style={{fontSize: "14px"}} 
-                                            className="mb-2 mt-3 d-flex align-items-center justify-content-between">
-                                            <p className="mb-0">
-                                                Form game {game.gameName}
-                                            </p>
-                                            <div className="d-flex gap-2">
-                                                <Icon 
-                                                    onClick={() => {
-                                                        openSaveFormModal(
-                                                            selectServer, uid, validateFormGame,
-                                                            setModal, ModalSave, setAnimationControlModal,
-                                                        )
-                                                    }} 
-                                                    width="20px" icon="fluent:document-save-20-filled" 
-                                                />
-                                                {listForm.length !== 0 &&
-                                                    <Icon 
-                                                        onClick={() => 
-                                                            managerOpenModalSavedForm(
-                                                                setModal, ModalSavedForm,
-                                                                "Danh sách form đã lưu", setAnimationControlModal
-                                                            )
-                                                        }
-                                                        width="20px" icon="jam:bookmark" 
-                                                    />
-                                                }
-                                            </div>
-                                        </div>
-
-                                        <div
-                                            style={{
-                                                backgroundColor: "#1e1e21", 
-                                                border: "1px solid #52525c",
-                                                borderRadius: "10px",
-                                                padding: "15px"
-                                            }} 
-                                        >
-                                            <div className="d-flex flex-column text-white">
-                                                <div>
-                                                    <span>Tên game</span>
-                                                    <div className="mt-2 mb-2">
-                                                        <div className="input-wrapper">
-                                                            <input
-                                                                style={{
-                                                                    paddingLeft:
-                                                                        "40px",
-                                                                    backgroundColor:
-                                                                        "#27272a",
-                                                                    border: "1px #52525c solid",
-                                                                }}
-                                                                type="text"
-                                                                className="form-control text-white"
-                                                                value={
-                                                                    game?.gameName
-                                                                }
-                                                                disabled
-                                                            />
-                                                            <div className="input-icon">
-                                                                <Icon
-                                                                    className="text-white"
-                                                                    icon="andrsrxn:game-controller"
-                                                                    width={"20px"}
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <span>Server</span>
-                                                    <div
-                                                        className="mt-2 mb-2"
-                                                        onClick={() => setOpenListServer((prev) => !prev)}
-                                                    >
-                                                        <div className="input-wrapper">
-                                                            <div 
-                                                                style={{
-                                                                    backgroundColor: "#27272a", 
-                                                                    border: "1px solid #52525c",
-                                                                }} 
-                                                                className="select-server-container"
-                                                            >
-                                                                <div>
-                                                                    {!selectServer ? (
-                                                                        <span> Chọn server </span>
-                                                                    ) : (
-                                                                        <span>
-                                                                            {selectServer}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <div>
-                                                                    <Icon
-                                                                        icon={
-                                                                            !openListServer
-                                                                                ? "akar-icons:chevron-down"
-                                                                                : "akar-icons:chevron-up"
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            <div className="input-icon">
-                                                                <Icon
-                                                                    className="text-white"
-                                                                    icon="reicon:global"
-                                                                    width={"20px"}
-                                                                />
-                                                            </div>
-                                                            <div 
-                                                                style={{zIndex: "1"}}
-                                                                className={`
-                                                                    position-absolute w-100 dropdown-server
-                                                                    ${ openListServer ? "open" : ""}`
-                                                                }
-                                                            >
-                                                                <div
-                                                                    className="text-white mt-2"
-                                                                    style={{
-                                                                        borderRadius: "5px",
-                                                                        backgroundColor: "#27272a",
-                                                                        zIndex: "1",
-                                                                    }}
-                                                                >
-                                                                    {/* prettier-ignore */}
-                                                                    <div style={{maxHeight: "80px", overflow: "auto"}}>
-                                                                        {servers.map((server, index) => <>
-                                                                            <div key={index} >
-                                                                                <p
-                                                                                    onClick={() => setSelectServer(server.serverName)} 
-                                                                                    className="mb-0 cursor select-server text-start p-1"
-                                                                                >
-                                                                                    {server.serverName}
-                                                                                </p>
-                                                                            </div>
-                                                                        </>)}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <span>UID</span>
-                                                    <div className="mt-2">
-                                                        <div className="input-wrapper">
-                                                            <input
-                                                                style={{
-                                                                    paddingLeft:
-                                                                        "40px",
-                                                                    backgroundColor:
-                                                                        "#27272a",
-                                                                    border: "1px #52525c solid",
-                                                                }}
-                                                                value={uid}
-                                                                onChange={(e) =>
-                                                                    setUID(e.target.value)
-                                                                }
-                                                                type="text"
-                                                                className="form-control text-white"
-                                                            />
-                                                            <div className="input-icon">
-                                                                <Icon
-                                                                    className="text-white"
-                                                                    icon="lucide:id-card"
-                                                                    width={"20px"}
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
+                                        Giỏ hàng & tạo hóa đơn
+                                    </span>
                                     <div
                                         onClick={() => {
-                                            if(selectServer === "" || uid === "")
-                                                validateFormGame({isEmpty: true})
-                                            else if(!/^\d+$/.test(Number(uid)))
-                                                validateFormGame({errUID: true})
+                                            setOpenMobileCart(false);
                                         }}
-                                        className="position-fixed bottom-0 p-2 start-0 w-100"
-                                        style={{
-                                            height: "calc(100vh - 80vh - 60px)",
-                                        }}
+                                        style={{ flex: 1 }}
+                                        className="text-center"
                                     >
-                                        <button
-                                            className="btn w-100 d-flex align-items-center 
-                                                justify-content-between btn-primary
-                                                text-white fw-bold h-100"
-                                            style={{ borderRadius: "10px" }}
-                                        >
-                                            {/* prettier-ignore */}
-                                            <div
-                                                className="d-flex flex-column justify-content-center align-items-start"
-                                            >
-                                                <span style={{fontSize: "11px"}}>Tổng cộng</span>
-                                                <span style={{fontSize: "18px"}}>
-                                                    {totalPrice.toLocaleString("vi-VN")} đ
-                                                </span>
-                                            </div>
-
-                                            <span
-                                                style={{
-                                                    borderLeft:
-                                                        "3px solid #525255",
-                                                    height: "20px",
-                                                }}
-                                                className="gap-2 d-flex align-content-center"
-                                            >
-                                                <span className="ms-3 d-flex align-content-center">
-                                                    <Icon
-                                                        icon="ant-design:shopping-cart-outlined"
-                                                        width="20px"
-                                                    ></Icon>
-                                                </span>
-                                                <span
-                                                    style={{ fontSize: "14px" }}
-                                                    className="m-0"
-                                                >
-                                                    THANH TOÁN
-                                                </span>
-                                            </span>
-                                        </button>
+                                        <Icon icon="ant-design:close-outlined"></Icon>
                                     </div>
                                 </div>
-                            </>
-                        )}
+                                {/* prettier-ignore */}
+                                <div 
+                                    style={{
+                                        overflowY: "auto",
+                                        padding: "0 10px",
+                                        scrollbarWidth: "thin",
+                                        scrollbarColor: "#858585 transparent",
+                                        flex: 1
+                                    }} 
+                                    className="mt-2 text-white w-100"
+                                >
+                                    <div className="mb-2">
+                                        {cart.length === 0? (
+                                            <>
+                                                <div>
+                                                    <span style={{fontSize: "14px", fontWeight: "bold"}}>Giỏ hàng</span>
+                                                    <span className="text-secondary" style={{fontSize: "14px", marginLeft: "5px"}}>({totalProduct(cart) + " sản phẩm"})</span>
+                                                </div>
+                                                <div className="empty-cart">
+                                                    <Icon
+                                                        icon="andrsrxn:shopping-cart"
+                                                        width="50px"
+                                                    />
+                                                    <span>Giỏ hàng trống</span>
+                                                    <span>
+                                                        Chọn gói nạp để lấp đầy
+                                                    </span>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="mb-2 d-flex justify-content-between">
+                                                    <div>
+                                                        <span style={{fontSize: "14px", fontWeight: "bold"}}>Giỏ hàng</span>
+                                                        <span className="text-secondary" style={{fontSize: "14px", marginLeft: "5px"}}>({totalProduct(cart) + " sản phẩm"})</span>
+                                                    </div>
+                                                    <div>
+                                                        <span 
+                                                            onClick={() => {
+                                                                setCart([]);
+                                                                setClickedPack([]);
+                                                            }}
+                                                            style={{fontSize: "14px", fontWeight: "bold"}}
+                                                            className="text-danger"
+                                                        >
+                                                            Xóa tất cả
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    {
+                                                        cart.map((c) => (
+                                                        <div 
+                                                            style={{
+                                                                border: "1px solid #3f3f46",
+                                                                borderRadius: "10px",
+                                                                marginRight: "5px",
+                                                                backgroundColor: "#1e1e21",
+                                                                padding: "10px",
+                                                                fontSize: "13px",
+                                                                display: "flex",
+                                                                alignItems: "center",
+                                                                marginBottom: "10px",
+                                                            }}
+                                                            key={c.topUpId}
+                                                        >
+                                                            <div>
+                                                                <img 
+                                                                    style={{
+                                                                        borderRadius: "10px",
+                                                                        width: "58px"
+                                                                    }} 
+                                                                    src={`/assets/pack_game/${c.topUpImage}`} 
+                                                                    alt={c.topUpName} 
+                                                                />
+                                                            </div>
+                                                            <div style={{flex: 1, fontSize: "13px"}} className="ms-2 me-2 d-flex flex-column">
+                                                                <p className="mb-0 text-white">{currentScreenWidth < 340 && c.topUpName.length > 15 ? c.topUpName.slice(0, 26) + "..." : c.topUpName}</p>
+                                                                <span>{Number(c.unitPrice).toLocaleString("vi-VN")}đ</span>
+                                                            </div>
+                                                            <div style={{height: "58px"}} className="d-flex flex-column align-items-end justify-content-between">
+                                                                <div>
+                                                                    <Icon 
+                                                                        width="16px"
+                                                                        icon="clarity:close-line" 
+                                                                        onClick={() => {
+                                                                            setCart(item => item.filter(p => p.topUpId !== c.topUpId));
+                                                                            setClickedPack(item => item.filter(p => p.packId !== c.topUpId));
+                                                                        }}
+                                                                        className="btn-remove"
+                                                                    />
+                                                                </div>
+                                                                <div style={{
+                                                                        backgroundColor: "#27272a",
+                                                                        width: "60px",
+                                                                        display: "grid",
+                                                                        gridTemplateColumns: "1fr 2fr 1fr",
+                                                                        borderRadius: "5px",
+                                                                        placeItems: "center",
+                                                                        border: "1px solid #474766",
+                                                                        padding: "2px",
+                                                                        color: "white",
+                                                                        fontSize: "13px"
+                                                                    }}
+                                                                >
+                                                                    <div 
+                                                                        onClick={() => 
+                                                                            setCart(cart => setCartQuantity(cart, c, true))
+                                                                        }
+                                                                        className="text-center cursor w-100"
+                                                                    >
+                                                                        <Icon icon="akar-icons:plus"></Icon>
+                                                                    </div>
+                                                                    <div>
+                                                                        {c.quantity}
+                                                                    </div>
+                                                                    <div 
+                                                                        onClick={() => 
+                                                                            {
+                                                                                if(c.quantity === 1) 
+                                                                                {
+                                                                                    setClickedPack(item => item.filter(p => p.packId !== c.topUpId));
+                                                                                    setCart(item => item.filter(p => p.topUpId !== c.topUpId));
+                                                                                }
+                                                                                setCart(cart => setCartQuantity(cart, c, false))
+                                                                            }
+                                                                        }
+                                                                        className="text-center cursor w-100"
+                                                                    >
+                                                                        <Icon icon="akar-icons:minus"></Icon>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>                                         
+                                                    ))}
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <div 
+                                        style={{fontSize: "14px"}} 
+                                        className="mb-2 mt-3 d-flex align-items-center justify-content-between">
+                                        <p className="mb-0">
+                                            Form game {game.gameName}
+                                        </p>
+                                        <div className="d-flex gap-2">
+                                            <Icon 
+                                                onClick={() => {
+                                                    openSaveFormModal(
+                                                        selectServer, uid, setClickCount, setNofication,
+                                                        setModal, ModalSave, setAnimationControlModal,
+                                                    )
+                                                }} 
+                                                width="20px" icon="fluent:document-save-20-filled" 
+                                            />
+                                            {listForm.length !== 0 &&
+                                                <Icon 
+                                                    onClick={() => 
+                                                        managerOpenModal(
+                                                            setModal, ModalSavedForm,
+                                                            "Danh sách form đã lưu", setAnimationControlModal
+                                                        )
+                                                    }
+                                                    width="20px" icon="jam:bookmark" 
+                                                />
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        style={{
+                                            backgroundColor: "#1e1e21", 
+                                            border: "1px solid #52525c",
+                                            borderRadius: "10px",
+                                            padding: "15px"
+                                        }} 
+                                    >
+                                        <div className="d-flex flex-column text-white">
+                                            <div>
+                                                <span>Tên game</span>
+                                                <div className="mt-2 mb-2">
+                                                    <div className="input-wrapper">
+                                                        <input
+                                                            style={{
+                                                                paddingLeft:
+                                                                    "40px",
+                                                                backgroundColor:
+                                                                    "#27272a",
+                                                                border: "1px #52525c solid",
+                                                            }}
+                                                            type="text"
+                                                            className="form-control text-white"
+                                                            value={
+                                                                game?.gameName
+                                                            }
+                                                            disabled
+                                                        />
+                                                        <div className="input-icon">
+                                                            <Icon
+                                                                className="text-white"
+                                                                icon="andrsrxn:game-controller"
+                                                                width={"20px"}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span>Server</span>
+                                                <div
+                                                    className="mt-2 mb-2"
+                                                    onClick={() => setOpenListServer((prev) => !prev)}
+                                                >
+                                                    <div className="input-wrapper">
+                                                        <div 
+                                                            style={{
+                                                                backgroundColor: "#27272a", 
+                                                                border: "1px solid #52525c",
+                                                            }} 
+                                                            className="select-server-container"
+                                                        >
+                                                            <div>
+                                                                {!selectServer ? (
+                                                                    <span> Chọn server </span>
+                                                                ) : (
+                                                                    <span>
+                                                                        {selectServer}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <div>
+                                                                <Icon
+                                                                    icon={
+                                                                        !openListServer
+                                                                            ? "akar-icons:chevron-down"
+                                                                            : "akar-icons:chevron-up"
+                                                                    }
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="input-icon">
+                                                            <Icon
+                                                                className="text-white"
+                                                                icon="reicon:global"
+                                                                width={"20px"}
+                                                            />
+                                                        </div>
+                                                        <div 
+                                                            style={{zIndex: "1"}}
+                                                            className={`
+                                                                position-absolute w-100 dropdown-server
+                                                                ${ openListServer ? "open" : ""}`
+                                                            }
+                                                        >
+                                                            <div
+                                                                className="text-white mt-2"
+                                                                style={{
+                                                                    borderRadius: "5px",
+                                                                    backgroundColor: "#27272a",
+                                                                    zIndex: "1",
+                                                                }}
+                                                            >
+                                                                {/* prettier-ignore */}
+                                                                <div style={{maxHeight: "80px", overflow: "auto"}}>
+                                                                    {servers.map((server, index) =>
+                                                                        <div key={index} >
+                                                                            <p
+                                                                                onClick={() => setSelectServer(server.serverName)} 
+                                                                                className="mb-0 cursor select-server text-start p-1"
+                                                                            >
+                                                                                {server.serverName}
+                                                                            </p>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span>UID</span>
+                                                <div className="mt-2">
+                                                    <div className="input-wrapper">
+                                                        <input
+                                                            style={{
+                                                                paddingLeft:
+                                                                    "40px",
+                                                                backgroundColor:
+                                                                    "#27272a",
+                                                                border: "1px #52525c solid",
+                                                            }}
+                                                            value={uid}
+                                                            onChange={(e) =>
+                                                                setUID(e.target.value)
+                                                            }
+                                                            type="text"
+                                                            className="form-control text-white"
+                                                        />
+                                                        <div className="input-icon">
+                                                            <Icon
+                                                                className="text-white"
+                                                                icon="lucide:id-card"
+                                                                width={"20px"}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    className="p-2 w-100"
+                                    style={{
+                                        backgroundColor: "#18181b",
+                                        flexShrink: 0, // Không cho Footer bị Flexbox thu nhỏ
+                                    }}
+                                >
+                                    {/* prettier-ignore */}
+                                    <button
+                                        onClick={() => {
+                                            if(!validFormGame(selectServer, uid, setClickCount, setNofication))
+                                                return;
+                                            managerOpenModal(
+                                                setModal, ModalCheckout, 
+                                                'Xác nhận thanh toán', setAnimationControlModal
+                                            );
+                                        }}
+                                        className={`
+                                            btn w-100 d-flex align-items-center 
+                                            justify-content-between 
+                                            ${cart.length !== 0? "btn-primary" : "btn-secondary disabled"}
+                                            text-white fw-bold h-100`
+                                        }
+                                        style={{ borderRadius: "10px" }}
+                                    >
+                                        {/* prettier-ignore */}
+                                        <div
+                                            className="d-flex flex-column justify-content-center align-items-start"
+                                        >
+                                            <span style={{fontSize: "11px"}}>Tổng cộng</span>
+                                            <span style={{fontSize: "18px"}}>
+                                                {totalPrice(cart).toLocaleString("vi-VN")} đ
+                                            </span>
+                                        </div>
+
+                                        <span
+                                            style={{
+                                                borderLeft: "3px solid #525255",
+                                                height: "20px",
+                                            }}
+                                            className="gap-2 d-flex align-content-center"
+                                        >
+                                            <span className="ms-3 d-flex align-content-center">
+                                                <Icon
+                                                    icon="ant-design:shopping-cart-outlined"
+                                                    width="20px"
+                                                ></Icon>
+                                            </span>
+                                            <span
+                                                style={{ fontSize: "14px" }}
+                                                className="m-0"
+                                            >
+                                                THANH TOÁN
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                    <div className="mobile-cart text-white p-2">
                         <div className="d-flex justify-content-between gap-2 align-items-center">
                             <div
                                 onClick={() => {
@@ -1147,17 +1162,17 @@ export default function GameDetail({ user, loading, setLoading }) {
                                             style={{ fontSize: "11px" }}
                                             className="text-secondary text-start fw-bold"
                                         >
-                                            {totalProduct + " sản phẩm"}
+                                            {totalProduct(cart) + " sản phẩm"}
                                         </small>
                                     )}
                                     {/* prettier-ignore */}
                                     <small style={{color: "var(--button-text)", fontWeight: "bold"}}>
                                         {
-                                            (currentScreenWidth < 350 && totalPrice.toLocaleString("vi-VN").length > 8) 
+                                            (currentScreenWidth < 350 && totalPrice(cart).toLocaleString("vi-VN").length > 8) 
                                             ? 
-                                            totalPrice.toLocaleString("vi-VN").slice(0, 7) + "..." 
+                                            totalPrice(cart).toLocaleString("vi-VN").slice(0, 7) + "..." 
                                             : 
-                                            totalPrice.toLocaleString("vi-VN")
+                                            totalPrice(cart).toLocaleString("vi-VN")
                                         } đ
                                     </small>
                                 </div>

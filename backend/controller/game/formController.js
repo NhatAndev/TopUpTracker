@@ -48,11 +48,10 @@ export async function getListFormGame(req, res) {
 
 export const removeForm = async (req, res) => {
     const { formId } = req.params;
-    console.log(formId);
 
     const userId = req.session.user.userId;
 
-    const dltForm = deleteForm(formId, userId);
+    const dltForm = await deleteForm(formId, userId);
 
     return res.json({
         status: dltForm ? true : false,
@@ -68,11 +67,11 @@ export const editForm = async (req, res) => {
     // biến valid dùng check những form không sửa gì cả
     // tránh truy cập property khi existForm undefined
     let valid = false;
-    if(existForm)
+    if(existForm && existForm.length !== 0)
         valid = formId === existForm[0].gameAccountId;
 
     if (valid || !existForm) {
-        const updatedForm = await updateForm(formId, formName, uid, server);
+        const updatedForm = await updateForm(formId, formName, uid, server, userId);
 
         if (updatedForm)
             return res.json({

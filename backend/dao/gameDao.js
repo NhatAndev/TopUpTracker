@@ -99,19 +99,19 @@ export const deleteForm = async (formId, userId) => {
     return result.rowCount > 0 ? true : false;
 };
 
-export const updateForm = async (formId, formName, uid, server) => {
+export const updateForm = async (formId, formName, uid, server, userId) => {
     const query = `
         UPDATE "GameAccount"
         SET
             "formName" = $1,
             "uid" = $2,
             "serverId" = $3
-        WHERE "gameAccountId" = $4;
+        WHERE "gameAccountId" = $4 and "userId" = $5;
     `;
 
     const result = await connection.query(
         query,
-        [formName, uid, server, formId]
+        [formName, uid, server, formId, userId]
     )
 
     return result.rowCount > 0;

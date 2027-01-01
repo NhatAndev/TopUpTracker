@@ -62,8 +62,9 @@ export default function Footer() {
                             </p>
                         </div>
                     </div>
-                    <div className="text-white text-end mt-5 pe-4">
-                        © 2026 TopUpTracker. All rights reserved.
+                    <div className="footer-copyright">
+                        © {new Date().getFullYear()} TopUpTracker. All rights
+                        reserved.
                     </div>
                 </div>
             </footer>

@@ -10,23 +10,20 @@ export default function NotFoundPage({ notAdmin = true, loading, setLoading }) {
 
     useEffect(() => {
         setLoading((prev) => prev + 1);
-        try {
-            const handleNavigateHome = async () => {
-                const respone = await fetch(`${API_URL}/check-login`, {
-                    method: "GET",
-                    credentials: "include",
-                });
 
-                const data = await respone.json();
-                if (data.status) setMess("Quay về trang chủ");
-                else setMess("Quay về trang đăng nhập");
-                setLoading((prev) => prev - 1);
-            };
+        const handleNavigateHome = async () => {
+            const respone = await fetch(`${API_URL}/check-login`, {
+                method: "GET",
+                credentials: "include",
+            });
 
-            handleNavigateHome();
-        } catch (error) {
-            console.log(error);
-        }
+            const data = await respone.json();
+            if (data.status) setMess("Quay về trang chủ");
+            else setMess("Quay về trang đăng nhập");
+            setLoading((prev) => prev - 1);
+        };
+
+        handleNavigateHome();
     }, [setLoading]);
     const navigate = useNavigate();
     return (

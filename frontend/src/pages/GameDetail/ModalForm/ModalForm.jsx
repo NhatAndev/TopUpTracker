@@ -1,10 +1,10 @@
 import { Icon } from "@iconify/react";
 import { useState } from "react";
 import { useEffect } from "react";
-import { clearTimeOutRef, loadForm } from "../GameDetail";
+import { loadForm, totalPrice, totalProduct } from "../GameDetail";
 import {
     closeModal,
-    managerOpenModalSavedForm,
+    managerOpenModal,
     requestEditForm,
     requestRemoveForm,
 } from "./ModalForm";
@@ -47,9 +47,11 @@ export function ModalForm({
     setUID,
     listServer,
     setNofication,
-    notificationRef,
     setClickCount,
     setRefreshForm,
+    setFormId,
+    onCreateInvoice,
+    cart,
 }) {
     useEffect(() => {
         document.body.style.overflow = "hidden";
@@ -80,9 +82,10 @@ export function ModalForm({
                     <div
                         onAnimationEnd={(e) => {
                             if (e.animationName === "modal-close") {
-                                setModal((prev) => ({
-                                    ...prev,
+                                setModal(() => ({
                                     open: false,
+                                    type: null,
+                                    title: "",
                                 }));
                             }
                         }}
@@ -112,7 +115,6 @@ export function ModalForm({
                             setNofication={setNofication}
                             dltForm={dltForm}
                             setDltForm={setDltForm}
-                            notificationRef={notificationRef}
                             setClickCount={setClickCount}
                             loading={loading}
                             setLoading={setLoading}
@@ -120,6 +122,9 @@ export function ModalForm({
                             slug={slug}
                             editForm={editForm}
                             setEditForm={setEditForm}
+                            setFormId={setFormId}
+                            onCreateInvoice={onCreateInvoice}
+                            cart={cart}
                         />
                     </div>
                 </div>
@@ -137,7 +142,6 @@ function ModalEdit({
     setLoading, 
     setRefresh,
     slug,
-    notificationRef,
     setNofication,
     setClickCount,
     shouldCloseModal,
@@ -270,7 +274,7 @@ function ModalEdit({
                         const serverId = listServer.find(item => item.serverName === selectServer).serverId;
                         requestEditForm(
                             slug, editForm.gameAccountId, formName, 
-                            uid, serverId, notificationRef, 
+                            uid, serverId,
                             setLoading, shouldCloseModal, setNofication, setClickCount
                         )
                         setRefresh(prev => prev + 1);
@@ -292,13 +296,12 @@ function ModalDelete({
     loading,
     setLoading,
     setNofication,
-    notificationRef,
-    setClickCount,
     shouldCloseModal,
     setRefresh,
     slug,
     setServer,
     setUID,
+    setClickCount,
 }) {
     return (
         <>
@@ -344,8 +347,9 @@ function ModalDelete({
                     onClick={() => {
                         setLoading(true);
                         requestRemoveForm(
-                            slug, dltForm.formId, dltForm.formName ,setLoading, setNofication,
-                            notificationRef, setClickCount, shouldCloseModal
+                            slug, dltForm.formId, dltForm.formName, 
+                            setLoading, setNofication,shouldCloseModal,
+                            setClickCount
                         )
                         setRefresh(prev => prev + 1);
                         setUID("");
@@ -371,9 +375,9 @@ export function ModalSavedForm({
     setNofication,
     setAnimationControlModal,
     setDltForm,
-    notificationRef,
     setClickCount,
     setEditForm,
+    setFormId,
 }) {
     const [chosenForm, setChosenForm] = useState(listForm[0] ?? {});
 
@@ -399,16 +403,14 @@ export function ModalSavedForm({
                                 ? "1px solid #1447e6"
                                 : "1px solid #52525c",
                         }}
-                        onClick={() => {
-                            setChosenForm(item);
-                        }}
+                        onClick={() => setChosenForm(item)}
                         className={`mb-2 p-3 d-flex justify-content-between`}
                     >
                         <p className="mb-0">{item.formName}</p>
                         <div className="d-flex align-items-center gap-2">
                             <Icon
                                 onClick={() => {
-                                    managerOpenModalSavedForm(
+                                    managerOpenModal(
                                         setModal,
                                         ModalEdit,
                                         "Chỉnh sửa thông tin",
@@ -421,7 +423,7 @@ export function ModalSavedForm({
                             />
                             <Icon
                                 onClick={() => {
-                                    managerOpenModalSavedForm(
+                                    managerOpenModal(
                                         setModal,
                                         ModalDelete,
                                         "Xác nhận xóa form",
@@ -455,10 +457,11 @@ export function ModalSavedForm({
                     onClick={() => {
                         loadForm(
                             chosenForm, listServer, setServer,
-                            setUID, setNofication, notificationRef,
+                            setUID, setNofication,
                             setClickCount
                         );
-                        closeModal(setAnimationControlModal, true)
+                        closeModal(setAnimationControlModal, true);
+                        setFormId(chosenForm.gameAccountId)
                     }}
                     className="btn fw-bold w-50 btn-primary
                         d-flex justify-content-center gap-2 align-items-center"
@@ -478,12 +481,11 @@ export function ModalSave({
     uid,
     saveForm,
     setAnimationControlModal,
-    notificationRef,
     loading,
     setLoading,
     setRefresh,
     setServer,
-    setUID
+    setUID,
 }) {
     const formInformation = [
         { type: "Tên người dùng", value: user.userName },
@@ -516,8 +518,11 @@ export function ModalSave({
             >
                 <p className="mb-2 text-info fw-bold">Thông tin tài khoản</p>
                 <div style={{ fontSize: "12px" }}>
-                    {formInformation.map((item) => (
-                        <div className="d-flex justify-content-between mb-1">
+                    {formInformation.map((item, index) => (
+                        <div
+                            key={index}
+                            className="d-flex justify-content-between mb-1"
+                        >
                             <span>{item.type}:</span>
                             <span>{item.value}</span>
                         </div>
@@ -537,7 +542,6 @@ export function ModalSave({
                 <button 
                     onClick={() => {
                         setLoading(true);
-                        clearTimeOutRef(notificationRef)
                         saveForm(formName, setLoading);
                         setServer("");
                         setUID("");
@@ -556,5 +560,90 @@ export function ModalSave({
                 </button>
             </div>
         </>
+    );
+}
+
+export function ModalCheckout({
+    server,
+    uid,
+    cart,
+    onCreateInvoice,
+    setAnimationControlModal,
+    loading,
+    setLoading,
+    setServer,
+    setUID,
+    shouldCloseModal,
+}) {
+
+    return (
+        <div className="checkout-container">
+            <div className="order-info">
+                <p className="mb-2">Thông tin đơn hàng</p>
+                <div className="account-info">
+                    <div className="text-start">
+                        <p className="mb-1">Server: </p>
+                        <p className="mb-1">UID: </p>
+                    </div>
+                    <div className="text-end">
+                        <p className="mb-1">{server}</p>
+                        <p className="mb-1">{uid}</p>
+                    </div>
+                </div>
+            </div>
+            {/* prettier-ignore */}
+            <div className="checkout-detail">
+                <p className="mb-2">Chi tiết thanh toán</p>
+                <div className="checkout-info">
+                    {cart.map(c => <>
+                        <div 
+                            key={c.topUpId} 
+                            style={{fontSize: "14px"}}
+                            className="d-flex justify-content-between"
+                        >
+                            <p style={{flex: 1}} className="mb-1">{c.topUpName} x {c.quantity}</p>
+                            <p className="mb-1">{(c.quantity * c.unitPrice).toLocaleString("vi-VN")} đ</p>
+                        </div>
+                    </>)}
+                    <div className="cart-info">
+                        <div style={{fontSize: "14px", color: 'gray'}} className="d-flex justify-content-between mb-1">
+                            <span>Tạm tính ({totalProduct(cart)} sản phẩm): </span>
+                            <span>{totalPrice(cart).toLocaleString("vi-VN")} đ</span>
+                        </div>
+                        <div style={{fontSize: "20px"}} className="d-flex justify-content-between">
+                            <span className="mb-0">Tổng cộng: </span>
+                            <span style={{color: "var(--button-text)"}} className="mb-0">{totalPrice(cart).toLocaleString("vi-VN")} đ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="d-flex w-100 gap-3 mt-3 justify-content-center align-items-center">
+                <button
+                    onClick={() => closeModal(setAnimationControlModal, true)}
+                    className="btn fw-bold w-50 btn-dark
+                        d-flex justify-content-center gap-2 align-items-center"
+                >
+                    <Icon width="14px" icon="carbon:close-filled" />
+                    <span style={{ fontSize: "14px" }}>HỦY</span>
+                </button>
+                <button
+                    onClick={() => {
+                        setLoading(true);
+                        setServer("");
+                        setUID("");
+                        onCreateInvoice(setLoading, shouldCloseModal);
+                    }}
+                    className={`btn fw-bold w-50 
+                        d-flex justify-content-center gap-2 align-items-center
+                        ${loading ? "btn-secondary disabled" : "btn-primary"}`}
+                >
+                    <span style={{ fontSize: "14px" }}>THANH TOÁN</span>
+                    <Icon
+                        width="14px"
+                        icon={`${!loading ? "boxicons:cart-alt-filled" : "eos-icons:loading"}`}
+                    />
+                </button>
+            </div>
+        </div>
     );
 }

@@ -16,10 +16,11 @@ export default defineConfig({
             },
         }),
     ],
+    // gắn các đường dẫn cloudfare frontend
     server: {
         host: "0.0.0.0",
         allowedHosts: [
-            // "hist-step-explanation-portion.trycloudflare.com",
+            "epinions-tile-alone-rider.trycloudflare.com",
             "http://localhost:5173"
         ],
     },
@@ -27,7 +28,7 @@ export default defineConfig({
     preview: {
         host: "0.0.0.0",
         allowedHosts: [
-            // "hist-step-explanation-portion.trycloudflare.com",
+            "epinions-tile-alone-rider.trycloudflare.com",
         ],
     },
 });

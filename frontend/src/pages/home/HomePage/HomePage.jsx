@@ -27,6 +27,7 @@ export default function HomePage({ loading, setLoading }) {
     const [isClickMonth, setIsClickMonth] = useState(false);
     const [selectedMonth, setSelectedMonth] = useState("");
     const [year, setYear] = useState("");
+    const [showNotice, setShowNotice] = useState(true);
 
     const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     useEffect(() => {

@@ -180,7 +180,7 @@ body {
 
 .fade-in
 {
-    animation: fadeIn 0.2s forwards;
+    animation: fadeIn 0.1s forwards;
 }
 
 .fade-out

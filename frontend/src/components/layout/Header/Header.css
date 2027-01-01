@@ -82,3 +82,10 @@
     transform: scaleX(1.02);
     background-color: #55141e;
 }
+
+.user-overplay
+{
+    position: fixed;
+    height: 100vh;
+    inset: 0;
+}

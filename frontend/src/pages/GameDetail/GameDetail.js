@@ -1,5 +1,4 @@
 import API_URL from "../../../config/api.js";
-const NOFICATION_TIME = 3000;
 
 export async function createForm(gameId, server, uid, formName) {
     const respone = await fetch(`${API_URL}/saved-form`, {
@@ -63,79 +62,40 @@ export const getDataGame = async (
     }
 };
 
-/**
- *
- * @param {*} ref  truyền vào DOM hiện tại
- * @param {*} setNofication hiển thị ra hộp thoại thông báo và mess tương ứng
- * @param {*} setClickCount state lưu số lượng click hiện tại
- * @param {*} param3 có thể để trống, tham số này truyền vào resetClick để thiết lập lại số lần click
- */
-export const customSetTimeOut = (
-    ref,
-    setNofication,
+export const validFormGame = (
+    server,
+    uid,
     setClickCount,
-    { resetClick = false },
-) => {
-    clearTimeout(ref.current);
-    ref.current = setTimeout(() => {
-        setNofication(() => ({
-            display: false,
-            mess: "",
-        }));
-
-        if (resetClick) setClickCount(0);
-        ref.current = null;
-    }, NOFICATION_TIME);
-};
-
-export const validFormGameDetail = async (
-    { isEmpty = false, errUID = false },
     setNofication,
-    validFormRef,
-    setClickCount,
-    resetClick,
 ) => {
-    if (isEmpty) {
-        setNofication(() => ({
-            display: true,
+    const checkError = [
+        {
+            error: server === "" || uid === "",
             mess: "Không được để trống các trường",
-        }));
-        customSetTimeOut(validFormRef, setNofication, setClickCount, {
-            resetClick: resetClick,
-        });
+        },
+        { error: !/^\d+$/.test(Number(uid)), mess: "UID không hợp lệ" }
+    ];
 
-        return;
+    for (const item of checkError) {
+        if (item.error) {
+            setClickCount((c) => c + 1);
+            setNofication(() => ({
+                display: true,
+                mess: item.mess,
+            }));
+            return false;
+        }
     }
 
-    if (errUID) {
-        setNofication(() => ({
-            display: true,
-            mess: "UID không hợp lệ",
-        }));
-        customSetTimeOut(validFormRef, setNofication, setClickCount, {
-            resetClick: resetClick,
-        });
-
-        return;
-    }
+    return true;
 };
 
-export const showNotificationCart = (
-    setNofication,
-    notificationRef,
-    packName,
-    setClickCount,
-    resetClick,
-) => {
+export const showNotificationCart = (setNofication, packName) => {
     setNofication(() => ({
         display: true,
         mess: "Đã thêm vào giỏ hàng",
         messCart: packName,
     }));
-
-    customSetTimeOut(notificationRef, setNofication, setClickCount, {
-        resetClick: resetClick,
-    });
 };
 
 /* prettier-ignore */
@@ -150,11 +110,6 @@ export function setCartQuantity(cart, c, isPlus) {
     );
 }
 
-export const clearTimeOutRef = (ref) => {
-    clearTimeout(ref.current);
-    ref.current = null;
-};
-
 export const truncateWhenResizeWindow = (setCurrentScreen) => {
     const handleResize = () => setCurrentScreen(window.innerWidth);
 
@@ -167,10 +122,7 @@ export const saveForm = async (
     selectServer,
     uid,
     formName,
-    notificationRef,
     setNofication,
-    setClickCount,
-    resetClick,
     shouldCloseModal,
     setLoading,
 ) => {
@@ -183,9 +135,6 @@ export const saveForm = async (
             mess: data.mess,
         }));
         setLoading(false);
-        customSetTimeOut(notificationRef, setNofication, setClickCount, {
-            resetClick: resetClick,
-        });
         return;
     }
 
@@ -196,10 +145,6 @@ export const saveForm = async (
         display: true,
         mess: data.mess,
     }));
-
-    customSetTimeOut(notificationRef, setNofication, setClickCount, {
-        resetClick: resetClick,
-    });
 };
 
 export const getFormGameById = async (slug, setListForm) => {
@@ -208,7 +153,7 @@ export const getFormGameById = async (slug, setListForm) => {
         headers: {
             "Content-Type": "application/json",
         },
-        credentials: "include"
+        credentials: "include",
     });
 
     const data = await respone.json();
@@ -222,7 +167,6 @@ export const loadForm = (
     setServer,
     setUID,
     setNofication,
-    notificationRef,
     setClickCount,
 ) => {
     const serverName = listServer.find(
@@ -240,26 +184,76 @@ export const loadForm = (
             mess: `Tải form ${chosenForm.formName} thành công`,
         }));
         setClickCount((c) => c + 1);
-
-        customSetTimeOut(notificationRef, setNofication, setClickCount, {
-            resetClick: true,
-        });
     }
 };
 
-export const notificationCart = (
-    packName,
-    notificationRef,
-    setClickCount,
-    setNofication,
-) => {
-    clearTimeOutRef(notificationRef);
+export const notificationCart = (packName, setClickCount, setNofication) => {
     setClickCount((c) => c + 1);
-    showNotificationCart(
-        setNofication,
-        notificationRef,
-        packName,
-        setClickCount,
-        true,
-    );
+    showNotificationCart(setNofication, packName);
+};
+
+export const requestcreateInvoice = async (
+    formId,
+    selectServer,
+    uid,
+    servers,
+    cart,
+    setCart,
+    setClickPack,
+    setNofication,
+    setClickCount,
+    setLoading,
+    shouldCloseModal,
+) => {
+    const serverId = servers.find(
+        (server) => server.serverName === selectServer,
+    ).serverId;
+
+    const response = await fetch(`${API_URL}/invoice-create`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(
+            formId !== ""
+                ? { formId: formId, serverId: serverId, uid: uid, cart: cart }
+                : { serverId: serverId, uid: uid, cart: cart },
+        ),
+    });
+
+    const data = await response.json();
+    setLoading(false);
+    if (!data.status) {
+        setNofication(() => ({
+            display: true,
+            mess: `Không thể tạo hóa đơn`,
+        }));
+        setClickCount((c) => c + 1);
+
+        return;
+    }
+
+    shouldCloseModal(true);
+
+    setNofication(() => ({
+        display: true,
+        mess: `Tạo hóa đơn thành công`,
+    }));
+    setClickCount((c) => c + 1);
+    setCart([]);
+    setClickPack([]);
+};
+
+export const totalPrice = (cart) => {
+    return cart.reduce((acc, item) => {
+        return acc + item.quantity * item.unitPrice;
+    }, 0);
+};
+
+export const totalProduct = (cart) => {
+    return cart.reduce((acc, item) => {
+        acc += item.quantity;
+        return acc;
+    }, 0);
 };

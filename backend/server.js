@@ -16,15 +16,20 @@ import {
     getListFormGame,
     removeForm,
 } from "./controller/game/formController.js";
+import { createInvoice } from "./controller/game/invoiceController.js";
 
 dotenv.config();
 const app = express();
 app.set("trust proxy", 1);
 app.use(
     cors({
-        // origin: "https://hist-step-explanation-portion.trycloudflare.com",
-        origin: ["http://localhost:5173", "http://10.10.0.40:5173"],
-        // origin: "http://localhost:4173",
+        origin: [
+            "https://epinions-tile-alone-rider.trycloudflare.com",
+            "http://192.168.1.67:5173",
+            "http://localhost:5173",
+            "http://localhost:4173",
+            "http://10.10.0.40:5173",
+        ],
         credentials: true,
     }),
 );
@@ -56,8 +61,13 @@ app.post("/saved-form", createGameForm);
 app.get("/:slug/saved-form", getListFormGame);
 app.delete("/:slug/saved-form/:formId", removeForm);
 app.patch("/:slug/saved-form/:formId", editForm);
-
 app.get("/games/:slug", getDataGameBySlug);
+app.post("/invoice-create", createInvoice);
+
+
+
+
+
 const PORT = 3000;
 
 app.listen(PORT, "0.0.0.0");

@@ -9,21 +9,18 @@ export default function Nofications({
     setAnimationControlModal,
     shouldCloseModal,
     setRefreshForm,
+    scrollRef,
+    modal,
+    ModalType,
 }) {
     const [close, setClose] = useState(false);
+
     if (nofications.mess === "") return null;
 
     return (
         <>
             <div
                 className={`dialog-nofications ${!close ? "fade-in" : "fade-out"}`}
-                onAnimationStart={() => {
-                    closeModal(
-                        setAnimationControlModal,
-                        shouldCloseModal,
-                        {setRefreshForm: setRefreshForm}
-                    );
-                }}
                 onAnimationEnd={(e) => {
                     if (e.animationName === "fadeOut") {
                         setNofications({
@@ -31,7 +28,6 @@ export default function Nofications({
                             mess: "",
                             messCart: "",
                         });
-                        setClose(false);
                     }
                 }}
             >
@@ -84,7 +80,22 @@ export default function Nofications({
                         </div>
                     </div>
                 </div>
-                <div key={click} className="progress-bar"></div>
+                <div
+                    style={{ opacity: close ? 0 : 1 }}
+                    onAnimationStart={() => {
+                        closeModal(setAnimationControlModal, shouldCloseModal, {
+                            setRefreshForm: setRefreshForm,
+                        });
+                        // prettier-ignore
+                        if(modal.type === ModalType)
+                            scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "start"});
+                    }}
+                    onAnimationEnd={(e) => {
+                        if (e.animationName === "progress-bar") setClose(true);
+                    }}
+                    key={click}
+                    className="progress-bar"
+                ></div>
             </div>
         </>
     );

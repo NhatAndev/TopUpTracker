@@ -1,7 +1,7 @@
 import API_URL from "../../../../config/api.js";
 
 export const handleNavigate = (navigate) => {
-    navigate;
+    return navigate;    
 };
 
 export const showUserInformation = async () => {

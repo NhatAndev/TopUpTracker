@@ -1,4 +1,9 @@
-export default function UserInformation({ handleLogOut, navigate, user }) {
+export default function UserInformation({
+    handleLogOut,
+    navigate,
+    user,
+    setShowUser,
+}) {
     const date = new Date(user.createDate);
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -6,6 +11,10 @@ export default function UserInformation({ handleLogOut, navigate, user }) {
 
     return (
         <>
+            <div
+                onClick={() => setShowUser(false)}
+                className="user-overplay"
+            ></div>
             <div className="user-information">
                 <p className="mb-0 p-1 info cursor">
                     Tên người dùng: {user.userName}
@@ -18,7 +27,10 @@ export default function UserInformation({ handleLogOut, navigate, user }) {
                     Ngày tạo: {day} / {month} / {year}
                 </p>
                 <div className="d-flex mb-1 justify-content-center">
-                    <p className="mb-0 w-75" style={{borderTop: "solid 3px #514047"}}></p>
+                    <p
+                        className="mb-0 w-75"
+                        style={{ borderTop: "solid 3px #514047" }}
+                    ></p>
                 </div>
                 <div className="mt-1">
                     <div className="admin-only mb-1">
